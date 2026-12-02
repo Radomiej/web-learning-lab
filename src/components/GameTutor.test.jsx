@@ -128,3 +128,20 @@ it('bounds an interrupted long reply so it cannot poison later request validatio
   expect(partial.content.length).toBeLessThanOrEqual(8000);
   expect(partial.content).toContain('przerwana');
 });
+
+
+it('sends refreshed editor files on the next question with edits still disabled', async () => {
+ const sendMessage=vi.fn(async()=>({message:'Sprawdziłem aktualny kod.',proposals:[]}));
+ const {rerender}=render(<GameTutor project={project} projectRevision={0} onApply={()=>{}} loadConfig={loadConfig} sendMessage={sendMessage}/>);
+ fireEvent.click(screen.getByRole('button',{name:'Pomoc AI'}));await screen.findByText('GPT-6 Luna');
+ fireEvent.change(screen.getByLabelText('Twoje pytanie'),{target:{value:'Sprawdź kod'}});
+ fireEvent.click(screen.getByRole('button',{name:'Wyślij pytanie'}));await screen.findByText('Sprawdziłem aktualny kod.');
+ const path=Object.keys(project.files)[0];
+ const refreshed={...project,files:{...project.files,[path]:'// najnowsza treść z edytora'}};
+ rerender(<GameTutor project={refreshed} projectRevision={0} onApply={()=>{}} loadConfig={loadConfig} sendMessage={sendMessage}/>);
+ fireEvent.change(screen.getByLabelText('Twoje pytanie'),{target:{value:'Napraw nowy błąd'}});
+ fireEvent.click(screen.getByRole('button',{name:'Wyślij pytanie'}));
+ await waitFor(()=>expect(sendMessage).toHaveBeenCalledTimes(2));
+ expect(sendMessage.mock.calls[1][0].project.files[path]).toBe('// najnowsza treść z edytora');
+ expect(sendMessage.mock.calls[1][0].allowEdits).toBe(false);
+});

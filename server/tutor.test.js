@@ -118,7 +118,7 @@ it('shares code context without granting file editing tools', async () => {
   expect(request.tools.map(tool => tool.function.name)).toEqual(['search_gamelab_docs']);
   expect(request.messages.at(-1).content).toBe('Co poprawić?');
   expect(JSON.stringify(request.messages)).toContain('student snapshot');
-  expect(request.messages[0].content).toContain('Dobre praktyki');
+  expect(request.messages[0].content).toMatch(/dobre praktyki/i);
 });
 
 it('uses GPT-6 Luna through the OpenAI Responses API for a one-shot answer', async () => {
@@ -262,4 +262,71 @@ it('retrieves member documentation and SDK input contracts for qualified queries
 
 it('makes genre guides available to the tutor with an inspectable source', () => {
   expect(searchGameLabDocs('Point and click').some(doc => doc.source === 'docs/game-genres.md')).toBe(true);
+});
+
+it('places the current project snapshot after an older refusal and immediately before the latest question', async () => {
+  for (const provider of ['openai', 'openrouter']) {
+    let request;
+    const handler = createTutorHandler({ apiKey: 'secret', provider, loadModels, fetchImpl: async (_, options) => {
+      request = JSON.parse(options.body);
+      return { ok: true, headers: { get: () => 'application/json' }, json: async () => provider === 'openai'
+        ? { status: 'completed', output_text: 'Widzę aktualny kod.', output: [{ type: 'message', content: [{ type: 'output_text', text: 'Widzę aktualny kod.' }] }] }
+        : { choices: [{ message: { content: 'Widzę aktualny kod.' } }] } };
+    } });
+    const project = { files: { 'game.js': 'class Game {\n  // current code\n}' } };
+    await handler({ model: 'test/model', project, messages: [
+      { role: 'user', content: 'Jak poprawić projekt?' },
+      { role: 'assistant', content: 'Nie mam dostępu do plików.' },
+      { role: 'user', content: 'Sprawdź aktualny kod.' },
+    ] });
+    const input = request.input ?? request.messages;
+    const oldRefusal = input.findIndex(message => message.content === 'Nie mam dostępu do plików.');
+    const snapshot = input.findIndex(message => message.role === 'user' && message.content?.startsWith('Aktualny pełny snapshot'));
+    const latestQuestion = input.findIndex(message => message.content === 'Sprawdź aktualny kod.');
+    expect(oldRefusal).toBeGreaterThan(-1);
+    expect(snapshot).toBeGreaterThan(oldRefusal);
+    expect(latestQuestion).toBe(snapshot + 1);
+    expect(input.at(-1).content).toBe('Sprawdź aktualny kod.');
+  }
+});
+
+it('forces an explicitly requested documentation search only on the first tool call', async () => {
+  for (const provider of ['openai', 'openrouter']) {
+    const requests = [];
+    let callIndex = 0;
+    const handler = createTutorHandler({ apiKey: 'secret', provider, loadModels, fetchImpl: async (_, options) => {
+      const request = JSON.parse(options.body);
+      requests.push(request);
+      const firstCall = callIndex++ === 0;
+      return { ok: true, headers: { get: () => 'application/json' }, json: async () => provider === 'openai'
+        ? firstCall
+          ? { status: 'completed', output: [{ type: 'function_call', name: 'search_gamelab_docs', call_id: 'docs_1', arguments: JSON.stringify({ query: 'PlatformerCharacterController2D jump' }) }] }
+          : { status: 'completed', output_text: 'Dokumentacja mówi `jump()`.', output: [{ type: 'message', content: [{ type: 'output_text', text: 'Dokumentacja mówi `jump()`.' }] }] }
+        : firstCall
+          ? { choices: [{ message: { tool_calls: [{ id: 'docs_1', type: 'function', function: { name: 'search_gamelab_docs', arguments: JSON.stringify({ query: 'PlatformerCharacterController2D jump' }) } }] } }] }
+          : { choices: [{ message: { content: 'Dokumentacja mówi `jump()`.' } }] } };
+    } });
+    const result = await handler({ messages: [{ role: 'user', content: 'Przeszukaj bazę dokumentacji GameLab i podaj API skoku.' }] });
+    expect(result.status).toBe(200);
+    expect(requests).toHaveLength(2);
+    expect(requests[0].tool_choice).toEqual(provider === 'openai'
+      ? { type: 'function', name: 'search_gamelab_docs' }
+      : { type: 'function', function: { name: 'search_gamelab_docs' } });
+    expect(requests[1].tool_choice).toBe('auto');
+  }
+});
+
+it('does not force documentation search when documentation is disabled', async () => {
+  for (const provider of ['openai', 'openrouter']) {
+    let request;
+    const handler = createTutorHandler({ apiKey: 'secret', provider, loadModels, fetchImpl: async (_, options) => {
+      request = JSON.parse(options.body);
+      return { ok: true, headers: { get: () => 'application/json' }, json: async () => provider === 'openai'
+        ? { status: 'completed', output_text: 'Odpowiedź.', output: [{ type: 'message', content: [{ type: 'output_text', text: 'Odpowiedź.' }] }] }
+        : { choices: [{ message: { content: 'Odpowiedź.' } }] } };
+    } });
+    await handler({ includeDocs: false, messages: [{ role: 'user', content: 'Przeszukaj bazę dokumentacji GameLab.' }] });
+    expect(request.tool_choice).toBeUndefined();
+    expect(request.tools).toBeUndefined();
+  }
 });
