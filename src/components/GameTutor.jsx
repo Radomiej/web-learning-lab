@@ -22,6 +22,7 @@ export default function GameTutor({ project, projectRevision, onApply, loadConfi
   const [error, setError] = useState('');
   const [draft, setDraft] = useState('');
   const [phase, setPhase] = useState('connecting');
+  const draftRef = useRef('');
   const lastRequest = useRef(null);
   const pending = useRef(null);
   const conversationRef = useRef(null);
@@ -31,29 +32,41 @@ export default function GameTutor({ project, projectRevision, onApply, loadConfi
     loadConfig().then(value => { if (alive) { setConfig(value); setError(''); } }).catch(e => { if (alive) { setConfig(null); setError(e.message); } });
     return () => { alive = false; pending.current?.abort(); };
   }, [loadConfig, refresh]);
+  function keepPartialReply() {
+    // Leave room for the interruption marker within the server's 8000-character message limit.
+    const content = draftRef.current.length > 7500 ? `${draftRef.current.slice(0, 7500)}\n[Fragment skrócony.]` : draftRef.current;
+    if (content.trim() && !content.trimStart().startsWith('{')) {
+      setMessages(items => [...items, { role: 'assistant', content, interrupted: true }]);
+    }
+    draftRef.current = '';
+    setDraft('');
+  }
+
   const model = config?.model || 'gpt-6-luna';
   async function ask(event, retry = false) {
     event.preventDefault();
     const text = retry ? lastRequest.current?.text : question.trim();
-    if (busy || !config?.configured || !model || !text) return;
+    if (pending.current || busy || !config?.configured || !model || !text) return;
     const history = retry ? lastRequest.current.history : [...messages, { role: 'user', content: text }].slice(-19);
     lastRequest.current = { text, history };
     const currentSnapshot = { project: structuredClone(project), revision: projectRevision };
     const controller = new AbortController(); pending.current = controller;
-    setDraft(''); setPhase('connecting'); setBusy(true); setError(''); setProposals([]); setMessages(history); setQuestion('');
+    draftRef.current = ''; setDraft(''); setPhase('connecting'); setBusy(true); setError(''); setProposals([]); setMessages(history); setQuestion('');
     try {
-      const answer = await sendMessage({ model, messages: history, project: currentSnapshot.project, allowEdits: includeCode }, { signal: controller.signal, onEvent: event => { if (controller.signal.aborted) return; if (event.type === 'delta') { setDraft(text => text + event.text); setPhase('responding'); } else if (event.type === 'status') setPhase(event.phase); } });
-      if (controller.signal.aborted) return;
+      const answer = await sendMessage({ model, messages: history.map(({ role, content, interrupted }) => ({ role, content: interrupted ? `${content}\n\n[Odpowiedź tutora została przerwana w tym miejscu.]` : content })), project: currentSnapshot.project, allowEdits: includeCode }, { signal: controller.signal, onEvent: event => { if (controller.signal.aborted || pending.current !== controller) return; if (event.type === 'delta') { draftRef.current += event.text; setDraft(draftRef.current); setPhase('responding'); } else if (event.type === 'status') setPhase(event.phase); } });
+      if (controller.signal.aborted || pending.current !== controller) return;
+      if (typeof answer?.message !== 'string' || !answer.message.trim()) throw new Error('Tutor zwrócił pustą odpowiedź. Spróbuj ponownie.');
       const valid = validateProposals(answer.proposals ?? []);
       if (!includeCode && valid.length) throw new Error('Włącz Edytuj kod, aby otrzymać propozycje zmian.');
-      setDraft('');
+      draftRef.current = ''; setDraft('');
       setSnapshot(currentSnapshot);
       setMessages([...history, { role: 'assistant', content: answer.message }]);
       setProposals(valid);
-    } catch (e) { if (!controller.signal.aborted) setError(e.message); }
+    } catch (e) { if (!controller.signal.aborted && pending.current === controller) { keepPartialReply(); setError(e.message); } }
     finally { if (pending.current === controller) { pending.current = null; setBusy(false); } }
   }
-  function cancel() { pending.current?.abort(); pending.current = null; setBusy(false); }
+  function close() { pending.current?.abort(); pending.current = null; keepPartialReply(); setBusy(false); setOpen(false); }
+  function cancel() { pending.current?.abort(); pending.current = null; keepPartialReply(); setBusy(false); }
   async function apply(proposal) {
     try {
       await onApply(proposal, snapshot);
@@ -66,13 +79,13 @@ export default function GameTutor({ project, projectRevision, onApply, loadConfi
   const privacyText = config?.provider === 'openai'
     ? 'Wiadomości i kod trafiają do OpenAI. Aplikacja nie zapisuje rozmów; standardowe logi nadużyć OpenAI mogą być przechowywane do 30 dni.'
     : `Wiadomości i aktualne pliki projektu trafiają do ${providerName}.`;
-  return <section className="game-tutor">
+  return <section className="game-tutor" onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); close(); } }}>
     {!open && <button className="game-tutor-launcher" type="button" title="Otwórz korepetytora AI" aria-expanded={false} aria-controls="game-tutor-content" onClick={() => setOpen(true)}><TutorAvatar /><span>Pomoc AI</span></button>}
     {open && <div id="game-tutor-content" className="game-tutor-content">
-      <header className="game-tutor-heading"><span className="game-tutor-avatar"><TutorAvatar /></span><div><h2>Korepetytor AI</h2><small>Pomoc w tworzeniu gry</small></div><button className="game-tutor-close" type="button" aria-label="Zamknij panel korepetytora" title="Zamknij panel korepetytora" onClick={() => setOpen(false)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button></header>
+      <header className="game-tutor-heading"><span className="game-tutor-avatar"><TutorAvatar /></span><div><h2>Korepetytor AI</h2><small>Pomoc w tworzeniu gry</small></div><button className="game-tutor-close" type="button" aria-label="Zamknij panel korepetytora" title="Zamknij panel korepetytora" onClick={close}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button></header>
       <div ref={conversationRef} className="game-tutor-conversation">
       {config && !config.configured && <p role="status">Korepetytor nie jest skonfigurowany na serwerze.</p>}
-      <div className="game-tutor-history" aria-live="polite">{messages.map((message, index) => <article key={index}><strong>{message.role === 'user' ? 'Ty' : 'Tutor'}</strong><ChatMessage text={message.content} /></article>)}{draft && !draft.trimStart().startsWith('{') && <article><strong>Tutor</strong><ChatMessage text={draft}/>{!busy && <small>Odpowiedź częściowa</small>}</article>}{busy && !draft && <TutorTyping/>}{busy && <small className="tutor-stream-status" role="status">{phase === 'editing' ? 'Model przygotowuje propozycje zmian…' : phase === 'searching' ? 'Tutor przeszukuje dokumentację GameLab…' : phase === 'connecting' ? 'Łączenie z modelem…' : phase === 'thinking' ? 'Model pracuje nad odpowiedzią…' : 'Odbieranie odpowiedzi…'}</small>}</div>
+      <div className="game-tutor-history" aria-live="polite">{messages.map((message, index) => <article key={index} data-role={message.role}><strong>{message.role === 'user' ? 'Ty' : 'Tutor'}</strong><ChatMessage text={message.content} />{message.interrupted && <small>Odpowiedź częściowa — przerwano</small>}</article>)}{draft && !draft.trimStart().startsWith('{') && <article data-role="assistant"><strong>Tutor</strong><ChatMessage text={draft}/>{!busy && <small>Odpowiedź częściowa</small>}</article>}{busy && !draft && <TutorTyping/>}{busy && <small className="tutor-stream-status" role="status">{phase === 'editing' ? 'Model przygotowuje propozycje zmian…' : phase === 'searching' ? 'Tutor przeszukuje dokumentację GameLab…' : phase === 'connecting' ? 'Łączenie z modelem…' : phase === 'thinking' ? 'Model pracuje nad odpowiedzią…' : 'Odbieranie odpowiedzi…'}</small>}</div>
       {proposals.map(proposal => <article className="game-tutor-proposal" key={proposal.path}><h3>{proposal.operation === 'delete' ? 'Usuń' : Object.hasOwn(project.files, proposal.path) ? 'Zmień' : 'Dodaj'}: {proposal.path}</h3><p>{proposal.reason}</p>{proposal.operation !== 'delete' && Object.hasOwn(project.files, proposal.path) && <p>Zastosowanie zaktualizuje ten plik.</p>}<TutorProposalPreview proposal={proposal}/><button className="button button--primary" type="button" onClick={() => apply(proposal)}>{proposal.operation === 'delete' ? 'Usuń' : 'Zastosuj'} {proposal.path}</button></article>)}
       {error && <><p role="alert">{error}</p>{!busy && <button className="button button--ghost" type="button" onClick={event => { if (lastRequest.current && config?.configured && model) ask(event, true); else { setError(''); setConfig(null); setRefresh(value => value + 1); } }}>Spróbuj ponownie</button>}</>}
       </div>

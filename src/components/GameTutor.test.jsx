@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import GameTutor from './GameTutor.jsx';
 
 const project = { files: { 'game.js': 'student' } };
@@ -43,4 +43,88 @@ test('keeps file proposals off by default and applies only after an explicit cli
 test('hides the tutor when TUTOR_ENABLED is false', async () => {
   render(<GameTutor project={project} projectRevision={0} onApply={() => {}} loadConfig={async () => ({ enabled: false, configured: false })} />);
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Pomoc AI' })).not.toBeInTheDocument());
+});
+
+
+it('keeps both consecutive student messages as user bubbles after a failed reply', async () => {
+  const sendMessage = vi.fn().mockRejectedValueOnce(new Error('Przerwane połączenie'))
+    .mockResolvedValueOnce({ message: 'Odpowiedź tutora', proposals: [] });
+  render(<GameTutor project={project} projectRevision={0} onApply={() => {}} loadConfig={loadConfig} sendMessage={sendMessage} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Pomoc AI' }));
+  await screen.findByText('GPT-6 Luna');
+  const input = screen.getByLabelText('Twoje pytanie');
+  fireEvent.change(input, { target: { value: 'Pierwsze pytanie ucznia' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Wyślij pytanie' }));
+  await screen.findByRole('alert');
+  fireEvent.change(input, { target: { value: 'Dopowiedzenie ucznia' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Wyślij pytanie' }));
+  await screen.findByText('Odpowiedź tutora');
+  expect([...document.querySelectorAll('.game-tutor-history > article')].map(node => node.dataset.role)).toEqual(['user', 'user', 'assistant']);
+  expect(sendMessage.mock.calls[1][0].messages.map(message => message.role)).toEqual(['user', 'user']);
+});
+
+it('aborts on closing and ignores a late answer after reopening', async () => {
+  let finish;
+  let requestSignal;
+  const sendMessage = vi.fn((_payload, options) => {
+    requestSignal = options.signal;
+    return new Promise(resolve => { finish = resolve; });
+  });
+  render(<GameTutor project={project} projectRevision={0} onApply={() => {}} loadConfig={loadConfig} sendMessage={sendMessage} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Pomoc AI' }));
+  await screen.findByText('GPT-6 Luna');
+  fireEvent.change(screen.getByLabelText('Twoje pytanie'), { target: { value: 'Pierwsze pytanie' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Wyślij pytanie' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Zamknij panel korepetytora' }));
+  expect(requestSignal.aborted).toBe(true);
+  finish({ message: 'Spóźniona odpowiedź', proposals: [] });
+  fireEvent.click(screen.getByRole('button', { name: 'Pomoc AI' }));
+  await waitFor(() => expect(screen.queryByText('Spóźniona odpowiedź')).not.toBeInTheDocument());
+});
+
+
+it('keeps interrupted tutor text in history before the next student message', async () => {
+  let notify;
+  const sendMessage = vi.fn().mockImplementationOnce((_payload, options) => {
+    notify = options.onEvent;
+    return new Promise(() => {});
+  }).mockResolvedValueOnce({ message: 'Dalsza odpowiedź', proposals: [] });
+  render(<GameTutor project={project} projectRevision={0} onApply={() => {}} loadConfig={loadConfig} sendMessage={sendMessage} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Pomoc AI' }));
+  await screen.findByText('GPT-6 Luna');
+  const input = screen.getByLabelText('Twoje pytanie');
+  fireEvent.change(input, { target: { value: 'Jak zrobić skok?' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Wyślij pytanie' }));
+  act(() => notify({ type: 'delta', text: 'Dodaj kontroler platformówki.' }));
+  await screen.findByText('Dodaj kontroler platformówki.');
+  fireEvent.click(screen.getByRole('button', { name: 'Anuluj' }));
+  expect(screen.getByText(/Odpowiedź częściowa/)).toBeInTheDocument();
+  fireEvent.change(input, { target: { value: 'Kontynuuj' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Wyślij pytanie' }));
+  await screen.findByText('Dalsza odpowiedź');
+  expect(sendMessage.mock.calls[1][0].messages).toEqual([
+    { role: 'user', content: 'Jak zrobić skok?' },
+    { role: 'assistant', content: 'Dodaj kontroler platformówki.\n\n[Odpowiedź tutora została przerwana w tym miejscu.]' },
+    { role: 'user', content: 'Kontynuuj' },
+  ]);
+  expect(screen.getAllByText('Dodaj kontroler platformówki.')).toHaveLength(1);
+});
+
+
+it('bounds an interrupted long reply so it cannot poison later request validation', async () => {
+  let notify;
+  const sendMessage = vi.fn().mockImplementationOnce((_payload, options) => {
+    notify = options.onEvent; return new Promise(() => {});
+  }).mockResolvedValueOnce({ message: 'Dalsza odpowiedź', proposals: [] });
+  render(<GameTutor project={project} projectRevision={0} onApply={() => {}} loadConfig={loadConfig} sendMessage={sendMessage} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Pomoc AI' })); await screen.findByText('GPT-6 Luna');
+  fireEvent.change(screen.getByLabelText('Twoje pytanie'), { target: { value: 'Dłuższy przykład' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Wyślij pytanie' }));
+  act(() => notify({ type: 'delta', text: 'kod '.repeat(2100) }));
+  fireEvent.click(screen.getByRole('button', { name: 'Anuluj' }));
+  fireEvent.change(screen.getByLabelText('Twoje pytanie'), { target: { value: 'Dalej' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Wyślij pytanie' })); await screen.findByText('Dalsza odpowiedź');
+  const partial = sendMessage.mock.calls[1][0].messages.find(message => message.role === 'assistant');
+  expect(partial.content.length).toBeLessThanOrEqual(8000);
+  expect(partial.content).toContain('przerwana');
 });

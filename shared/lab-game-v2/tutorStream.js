@@ -1,11 +1,14 @@
 // Shared SSE framing for both the provider stream and the browser connection.
-export async function readSSE(response, onEvent) {
+export async function readSSE(response, onEvent, { signal } = {}) {
   if (!response.body) throw new Error('Brak strumienia odpowiedzi.');
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
-  let buffer = '', event = 'message', data = [];
+  const abort = () => { void reader.cancel().catch(() => {}); };
+  if (signal?.aborted) { abort(); reader.releaseLock(); throw signal.reason; }
+  signal?.addEventListener('abort', abort, { once: true });
+  let buffer = '', event = 'message', data = [], stopped = false;
   const line = value => {
-    if (!value) { if (data.length) onEvent({ event, data: data.join('\n') }); event = 'message'; data = []; return; }
+    if (!value) { if (data.length && onEvent({ event, data: data.join('\n') }) === false) stopped = true; event = 'message'; data = []; return; }
     if (value.startsWith(':')) return;
     const colon = value.indexOf(':');
     const field = colon < 0 ? value : value.slice(0, colon);
@@ -15,18 +18,19 @@ export async function readSSE(response, onEvent) {
   };
   const feed = () => {
     let index;
-    while ((index = buffer.indexOf('\n')) >= 0) {
+    while (!stopped && (index = buffer.indexOf('\n')) >= 0) {
       line(buffer.slice(0, index).replace(/\r$/, ''));
       buffer = buffer.slice(index + 1);
     }
   };
   try {
-    while (true) { const part = await reader.read(); if (part.done) break; buffer += decoder.decode(part.value, { stream: true }); feed(); }
+    while (!stopped) { const part = await reader.read(); if (part.done) break; buffer += decoder.decode(part.value, { stream: true }); feed(); }
+    if (stopped) { void reader.cancel().catch(() => {}); return; }
     buffer += decoder.decode(); feed();
     if (buffer) line(buffer.replace(/\r$/, ''));
     line('');
-  } catch (error) { await reader.cancel().catch(() => {}); throw error; }
-  finally { reader.releaseLock(); }
+  } catch (error) { void reader.cancel().catch(() => {}); throw error; }
+  finally { signal?.removeEventListener('abort', abort); reader.releaseLock(); }
 }
 
 export async function readProviderCompletion(response, onEvent) {
@@ -34,7 +38,7 @@ export async function readProviderCompletion(response, onEvent) {
   let content = '', complete = false;
   const calls = new Map();
   await readSSE(response, ({ data }) => {
-    if (data === '[DONE]') { complete = true; return; }
+    if (data === '[DONE]') { complete = true; return false; }
     const chunk = JSON.parse(data);
     if (chunk.error || chunk.choices?.[0]?.finish_reason === 'error') throw new Error('Dostawca przerwał odpowiedź.');
     const delta = chunk.choices?.[0]?.delta;
@@ -60,8 +64,18 @@ export async function readProviderCompletion(response, onEvent) {
   return { choices: [{ message: { content, ...(calls.size ? { tool_calls: [...calls.values()] } : {}) } }] };
 }
 
+function incompleteResponseError(response) {
+  return response?.incomplete_details?.reason === 'max_output_tokens'
+    ? new Error('Odpowiedź przekroczyła limit długości. Poproś o krótszy fragment lub zmiany w jednym pliku.')
+    : new Error('Odpowiedź została przerwana przed ukończeniem.');
+}
+
 export async function readOpenAIResponse(response, onEvent) {
-  if (!response.headers?.get('content-type')?.includes('text/event-stream')) return response.json();
+  if (!response.headers?.get('content-type')?.includes('text/event-stream')) {
+    const result = await response.json();
+    if (result?.status === 'incomplete') throw incompleteResponseError(result);
+    return result;
+  }
   let completedResponse;
   let complete = false;
   await readSSE(response, ({ event, data }) => {
@@ -70,7 +84,7 @@ export async function readOpenAIResponse(response, onEvent) {
     try { chunk = JSON.parse(data); } catch { throw new Error('OpenAI zwrócił nieprawidłowe zdarzenie.'); }
     const type = chunk.type || event;
     if (type === 'error' || type === 'response.failed') throw new Error('OpenAI przerwał odpowiedź.');
-    if (type === 'response.incomplete') throw new Error('Odpowiedź została przerwana przed ukończeniem.');
+    if (type === 'response.incomplete') throw incompleteResponseError(chunk.response);
     if (type === 'response.in_progress') onEvent?.({ type: 'status', phase: 'thinking' });
     if (type === 'response.output_text.delta' && typeof chunk.delta === 'string' && chunk.delta) {
       onEvent?.({ type: 'delta', text: chunk.delta });
@@ -79,6 +93,7 @@ export async function readOpenAIResponse(response, onEvent) {
     if (type === 'response.completed') {
       completedResponse = chunk.response;
       complete = !!completedResponse;
+      return false;
     }
   });
   if (!complete) throw new Error('Strumień OpenAI zakończył się przed ukończeniem odpowiedzi.');
@@ -98,14 +113,18 @@ export async function sendTutorStream(res, handler, payload, signal) {
   finally { clearInterval(heartbeat); if (!res.destroyed) res.end(); }
 }
 
-export async function readTutorStream(response, onEvent) {
+export async function readTutorStream(response, onEvent, signal) {
   let answer;
   await readSSE(response, ({ data }) => {
     const event = JSON.parse(data);
     if (event.type === 'error') throw new Error(event.message || 'Odpowiedź została przerwana.');
-    if (event.type === 'done') answer = { message: event.message, proposals: event.proposals ?? [] };
-    else onEvent?.(event);
-  });
+    if (event.type === 'done') {
+      if (typeof event.message !== 'string' || !event.message.trim()) throw new Error('Tutor zwrócił pustą odpowiedź. Spróbuj ponownie.');
+      answer = { message: event.message, proposals: event.proposals ?? [], context: event.context ?? null };
+      return false;
+    }
+    onEvent?.(event);
+  }, { signal });
   if (!answer) throw new Error('Odpowiedź nie została ukończona. Spróbuj ponownie.');
   return answer;
 }

@@ -51,6 +51,20 @@ test('provider errors are sanitized and malformed responses rejected', async () 
   const handler = createTutorHandler({ apiKey: 'secret', provider: 'openrouter', loadModels, fetchImpl: async () => { throw new Error('secret'); } });
   expect(JSON.stringify(await handler({ model: 'test/model', messages: [{ role: 'user', content: 'x' }] }))).not.toContain('secret');
 });
+
+test('reports provider connection failures safely and applies one overall request deadline', async () => {
+  const unavailable = await createTutorHandler({ apiKey: 'secret', fetchImpl: async () => { throw new TypeError('network details'); } })({ messages: [{ role: 'user', content: 'Pomóż.' }] });
+  expect(unavailable.status).toBe(502);
+  expect(unavailable.body.message).toContain('połączyć się z dostawcą modelu');
+  expect(JSON.stringify(unavailable)).not.toContain('network details');
+
+  const timedFetch = vi.fn((_url, options) => new Promise((_, reject) => {
+    options.signal.addEventListener('abort', () => reject(options.signal.reason), { once: true });
+  }));
+  const timed = await createTutorHandler({ apiKey: 'secret', requestTimeoutMs: 10, fetchImpl: timedFetch })({ messages: [{ role: 'user', content: 'Pomóż.' }] });
+  expect(timed.status).toBe(504);
+  expect(timedFetch).toHaveBeenCalledOnce();
+});
 test('rejects malicious proposals and excessive project context', async () => {
   const handler = createTutorHandler({ apiKey: 'secret', provider: 'openrouter', loadModels, fetchImpl: async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify({ message: 'x', proposals: [{ path: '../x.js', content: '' }] }) } }] }) }) });
   const messages = [{ role: 'user', content: 'x' }];
@@ -221,4 +235,31 @@ it('ignores a stale OpenRouter environment setting and routes the tutor to GPT-6
     if (previousProvider === undefined) delete process.env.TUTOR_PROVIDER;
     else process.env.TUTOR_PROVIDER = previousProvider;
   }
+});
+
+
+it('numbers physical snapshot lines including blanks and CRLF for both providers', async () => {
+  for (const provider of ['openai', 'openrouter']) {
+    let request;
+    const handler = createTutorHandler({ provider, apiKey: 'key', loadModels, fetchImpl: async (_, options) => {
+      request = JSON.parse(options.body);
+      return { ok: true, json: async () => provider === 'openai'
+        ? { status: 'completed', output_text: 'OK' }
+        : { choices: [{ message: { content: 'OK' } }] } };
+    } });
+    await handler({ model: 'test/model', project: { files: { 'game.js': 'first\r\n\r\nlast\r\n' } }, messages: [{ role: 'user', content: 'Co w linii 3?' }] });
+    const context = (request.input ?? request.messages).find(item => item.content?.includes('game.js'));
+    expect(context.content).toContain('1 | first\n2 | \n3 | last\n4 | ');
+    expect(context.content).toContain('prefiksy');
+  }
+});
+
+it('retrieves member documentation and SDK input contracts for qualified queries', () => {
+  expect(searchGameLabDocs('Camera2D.follow').some(doc => doc.excerpt.includes('follow'))).toBe(true);
+  expect(searchGameLabDocs('consumeKey').some(doc => doc.source === 'shared/lab-game-v2/INPUT.md')).toBe(true);
+});
+
+
+it('makes genre guides available to the tutor with an inspectable source', () => {
+  expect(searchGameLabDocs('Point and click').some(doc => doc.source === 'docs/game-genres.md')).toBe(true);
 });

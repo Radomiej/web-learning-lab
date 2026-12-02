@@ -92,3 +92,16 @@ test('highlights identifiers without splitting Polish words', () => {
   expect(button).toHaveClass('pilot-term', 'pilot-term--docs');
   expect(container.textContent).toBe('Sprite i zniszczenie obiektu');
 });
+
+
+it('opens game genre guides from documentation and returns to API', () => {
+  render(<GameApiGuide />);
+  fireEvent.click(screen.getByRole('button', { name: 'Dokumentacja GameLab' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Jak tworzyć gry' }));
+  for (const title of ['Platformówka', 'Action RPG', 'Survival arena', 'Point and click']) {
+    expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
+  }
+  expect(document.querySelector('pre').textContent).toContain('Collider2D');
+  fireEvent.click(screen.getByRole('button', { name: 'API silnika' }));
+  expect(screen.queryByRole('heading', { name: 'Point and click' })).not.toBeInTheDocument();
+});
