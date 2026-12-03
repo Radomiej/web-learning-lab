@@ -33,7 +33,7 @@ for(const definition of definitions.scenarios.filter(s=>!['C34','C36','C37','C38
     try {
       const files=buildCourseProject('javascript','survivor','independent').files;
       // C31 specifies thresholds 10,20,30; the course uses 5,10,15.
-      const configured=Object.fromEntries(Object.entries(files).map(([name,source])=>[name,definition.id==='C31'?source.replaceAll('5*this.level','10*this.level'):source]));
+      const configured=Object.fromEntries(Object.entries(files).map(([name,source])=>[name,definition.id==='C31'?source.replace(/\b5\s*\*\s*this\.level\b/g,'10 * this.level'):source]));
       compare(runConformance(lab,courseClasses(lab,configured),definition.id),definition.expected);
     } finally {lab.dispose();}
   });

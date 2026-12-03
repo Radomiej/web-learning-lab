@@ -1,0 +1,23 @@
+.lab-asset-filters,.lab-animation-controls { display:flex; flex-wrap:wrap; gap:12px; align-items:end; margin:16px 0; }
+.lab-asset-filters label,.lab-animation-controls label { display:grid; gap:5px; }
+.lab-asset-filters input,.lab-asset-filters select,.lab-animation-controls select { max-width:100%; min-height:36px; padding:6px; }
+.lab-asset-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; }
+.lab-asset-card { min-width:0; display:flex; flex-direction:column; gap:8px; align-items:center; padding:12px; border:1px solid var(--line,#ccd7df); border-radius:8px; background:var(--paper,#fff); color:inherit; cursor:pointer; }
+.lab-asset-card code { overflow-wrap:anywhere; font-size:11px; }
+.lab-asset-card small { font-size:10px; }
+.lab-asset-card:focus-visible { outline:3px solid #117d83; outline-offset:2px; }
+.lab-asset-slot { display:grid; place-items:center; height:72px; }
+.lab-asset-preview { display:block; overflow:hidden; flex-shrink:0; }
+.lab-asset-preview img { display:block; max-width:none; max-height:none; transform-origin:0 0; image-rendering:pixelated; }
+.lab-animation-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:14px; }
+.lab-animation-card { min-width:0; border:1px solid var(--line,#ccd7df); border-radius:10px; padding:14px; }
+.lab-animation-card h4 { margin:0 0 10px; }
+.lab-animation-stage { display:grid; place-items:center; height:128px; border-radius:6px; background:#16394b; }
+.lab-animation-frames { display:flex; flex-wrap:wrap; gap:5px; }
+.lab-animation-frames > span { display:grid; justify-items:center; gap:4px; max-width:110px; padding:5px; border:2px solid transparent; }
+.lab-animation-frames > span[data-active="true"] { border-color:#117d83; border-radius:5px; }
+.lab-animation-frames code { font-size:9px; overflow-wrap:anywhere; }
+.lab-animation-card pre,.lab-animation-catalog > pre { max-width:100%; white-space:pre-wrap; overflow-wrap:anywhere; }
+
+.lab-motion-stage { display:block; width:100%; max-height:340px; border-radius:10px; }
+.lab-motion-examples pre { white-space:pre-wrap; overflow-wrap:anywhere; }

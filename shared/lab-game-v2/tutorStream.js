@@ -58,6 +58,9 @@ export async function readProviderCompletion(response, onEvent) {
       call.function.arguments += part.function?.arguments ?? '';
       if (calls.size > 10 || call.function.arguments.length > 150000) throw new Error('Propozycja jest zbyt duża.');
       calls.set(index, call);
+      if (call.id && ['search_gamelab_docs', 'search_java_docs', 'propose_project_files'].includes(call.function.name)) {
+        onEvent?.({ type: 'tool_call', id: call.id, name: call.function.name, status: 'running' });
+      }
     }
   });
   if (!complete) throw new Error('Strumień zakończył się przed ukończeniem odpowiedzi.');
@@ -86,9 +89,15 @@ export async function readOpenAIResponse(response, onEvent) {
     if (type === 'error' || type === 'response.failed') throw new Error('OpenAI przerwał odpowiedź.');
     if (type === 'response.incomplete') throw incompleteResponseError(chunk.response);
     if (type === 'response.in_progress') onEvent?.({ type: 'status', phase: 'thinking' });
-    if (type === 'response.output_text.delta' && typeof chunk.delta === 'string' && chunk.delta) {
-      onEvent?.({ type: 'delta', text: chunk.delta });
+    if (['response.output_item.added', 'response.output_item.done'].includes(type) && chunk.item?.type === 'function_call') {
+      const item = chunk.item;
+      let input;
+      if (item.arguments) { try { input = JSON.parse(item.arguments); } catch { /* Wait for complete arguments. */ } }
+      // Code proposals are already visible in the diff; keep source out of the activity trace.
+      if (item.name === 'propose_project_files' && input) input = { files: Array.isArray(input.proposals) ? input.proposals.filter(item => item && typeof item === 'object').map(({ path, operation }) => ({ path, operation })) : [] };
+      onEvent?.({ type: 'tool_call', id: item.call_id ?? item.id, name: item.name, status: 'running', ...(input ? { input } : {}) });
     }
+    if (type === 'response.output_text.delta' && typeof chunk.delta === 'string' && chunk.delta) onEvent?.({ type: 'delta', text: chunk.delta });
     if (type === 'response.function_call_arguments.delta') onEvent?.({ type: 'status', phase: 'editing' });
     if (type === 'response.completed') {
       completedResponse = chunk.response;

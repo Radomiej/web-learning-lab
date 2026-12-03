@@ -302,6 +302,28 @@
     "enum": false,
     "members": [
       {
+        "name": "bit",
+        "signature": "public static int bit(int index)",
+        "parameters": [
+          "int index"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "combine",
+        "signature": "public static int combine(int... masks)",
+        "parameters": [
+          "int... masks"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "NONE",
+        "signature": "int NONE",
+        "kind": "field",
+        "static": true
+      },
+      {
         "name": "DEFAULT",
         "signature": "int DEFAULT",
         "kind": "field",
@@ -634,6 +656,34 @@
         "kind": "method"
       },
       {
+        "name": "query",
+        "signature": "public final ObjectQuery query()",
+        "parameters": [],
+        "kind": "method"
+      },
+      {
+        "name": "findAll",
+        "signature": "public final java.util.ArrayList<GameObject> findAll(String name)",
+        "parameters": [
+          "String name"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "getObjectsInLayer",
+        "signature": "public final java.util.ArrayList<GameObject> getObjectsInLayer(int mask)",
+        "parameters": [
+          "int mask"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "getPointerWorldPosition",
+        "signature": "public final Vector2 getPointerWorldPosition()",
+        "parameters": [],
+        "kind": "method"
+      },
+      {
         "name": "getCameraView",
         "signature": "public final Vector2 getCameraView()",
         "parameters": [],
@@ -942,6 +992,19 @@
           "double x",
           "double y",
           "String color"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "drawLine",
+        "signature": "public static void drawLine(double x1,double y1,double x2,double y2,String color,double width)",
+        "parameters": [
+          "double x1",
+          "double y1",
+          "double x2",
+          "double y2",
+          "String color",
+          "double width"
         ],
         "kind": "method"
       },
@@ -2297,6 +2360,12 @@
         "kind": "method"
       },
       {
+        "name": "resetVerticalMotion",
+        "signature": "public void resetVerticalMotion()",
+        "parameters": [],
+        "kind": "method"
+      },
+      {
         "name": "isGrounded",
         "signature": "public boolean isGrounded()",
         "parameters": [],
@@ -2321,12 +2390,6 @@
           "double delta"
         ],
         "kind": "method"
-      },
-      {
-        "name": "PlatformerCharacterController2D",
-        "signature": "class PlatformerCharacterController2D",
-        "kind": "field",
-        "static": false
       },
       {
         "name": "gravity",
@@ -3011,6 +3074,30 @@
         "kind": "method"
       },
       {
+        "name": "drawLine",
+        "signature": "public void drawLine(double x1,double y1,double x2,double y2)",
+        "parameters": [
+          "double x1",
+          "double y1",
+          "double x2",
+          "double y2"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "drawLine",
+        "signature": "public void drawLine(double x1,double y1,double x2,double y2,String color,double width)",
+        "parameters": [
+          "double x1",
+          "double y1",
+          "double x2",
+          "double y2",
+          "String color",
+          "double width"
+        ],
+        "kind": "method"
+      },
+      {
         "name": "drawRect",
         "signature": "public void drawRect(double x,double y,double width,double height,String color)",
         "parameters": [
@@ -3361,8 +3448,20 @@
         "kind": "constructor"
       },
       {
-        "name": "ProgressBar",
-        "signature": "class ProgressBar",
+        "name": "space",
+        "signature": "String space",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "layer",
+        "signature": "int layer",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "order",
+        "signature": "int order",
         "kind": "field",
         "static": false
       },
@@ -3457,8 +3556,20 @@
         "kind": "constructor"
       },
       {
-        "name": "Button",
-        "signature": "class Button",
+        "name": "space",
+        "signature": "String space",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "layer",
+        "signature": "int layer",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "order",
+        "signature": "int order",
         "kind": "field",
         "static": false
       },
@@ -4426,6 +4537,770 @@
         "signature": "Assets PLAYER",
         "kind": "field",
         "static": true
+      }
+    ]
+  },
+  "ObjectQuery": {
+    "constructible": true,
+    "enum": false,
+    "members": [
+      {
+        "name": "named",
+        "signature": "public ObjectQuery named(String name)",
+        "parameters": [
+          "String name"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "tagged",
+        "signature": "public ObjectQuery tagged(String... values)",
+        "parameters": [
+          "String... values"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "anyTag",
+        "signature": "public ObjectQuery anyTag(String... values)",
+        "parameters": [
+          "String... values"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "withoutTag",
+        "signature": "public ObjectQuery withoutTag(String... values)",
+        "parameters": [
+          "String... values"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "with",
+        "signature": "public ObjectQuery with(Class<?>... values)",
+        "parameters": [
+          "Class<?>... values"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "onLayers",
+        "signature": "public ObjectQuery onLayers(int mask)",
+        "parameters": [
+          "int mask"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "activeOnly",
+        "signature": "public ObjectQuery activeOnly()",
+        "parameters": [],
+        "kind": "method"
+      },
+      {
+        "name": "all",
+        "signature": "public java.util.ArrayList<GameObject> all()",
+        "parameters": [],
+        "kind": "method"
+      },
+      {
+        "name": "first",
+        "signature": "public GameObject first()",
+        "parameters": [],
+        "kind": "method"
+      },
+      {
+        "name": "ObjectQuery",
+        "signature": "public ObjectQuery(Game game)",
+        "parameters": [
+          "Game game"
+        ],
+        "kind": "constructor"
+      }
+    ]
+  },
+  "NinePatch": {
+    "constructible": true,
+    "parent": "Component",
+    "enum": false,
+    "members": [
+      {
+        "name": "onDrawUI",
+        "signature": "public void onDrawUI()",
+        "parameters": [],
+        "kind": "method"
+      },
+      {
+        "name": "NinePatch",
+        "signature": "public NinePatch()",
+        "parameters": [],
+        "kind": "constructor"
+      },
+      {
+        "name": "NinePatch",
+        "signature": "public NinePatch(double width,double height)",
+        "parameters": [
+          "double width",
+          "double height"
+        ],
+        "kind": "constructor"
+      },
+      {
+        "name": "space",
+        "signature": "String space",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "layer",
+        "signature": "int layer",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "order",
+        "signature": "int order",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "width",
+        "signature": "double width",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "height",
+        "signature": "double height",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "border",
+        "signature": "double border",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "texture",
+        "signature": "Assets texture",
+        "kind": "field",
+        "static": false
+      }
+    ]
+  },
+  "FloatingText": {
+    "constructible": true,
+    "parent": "TextRenderer",
+    "enum": false,
+    "members": [
+      {
+        "name": "onUpdate",
+        "signature": "public void onUpdate(double delta)",
+        "parameters": [
+          "double delta"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "FloatingText",
+        "signature": "public FloatingText(String text)",
+        "parameters": [
+          "String text"
+        ],
+        "kind": "constructor"
+      },
+      {
+        "name": "FloatingText",
+        "signature": "public FloatingText(String text,double seconds,double rise)",
+        "parameters": [
+          "String text",
+          "double seconds",
+          "double rise"
+        ],
+        "kind": "constructor"
+      },
+      {
+        "name": "remainingLifetime",
+        "signature": "double remainingLifetime",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "speedY",
+        "signature": "double speedY",
+        "kind": "field",
+        "static": false
+      }
+    ]
+  },
+  "EffectRenderer2D": {
+    "constructible": false,
+    "parent": "ShapeRenderer",
+    "enum": false,
+    "members": [
+      {
+        "name": "drawEffect",
+        "signature": "public abstract void drawEffect(double x,double y)",
+        "parameters": [
+          "double x",
+          "double y"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "EffectRenderer2D",
+        "signature": "public EffectRenderer2D()",
+        "parameters": [],
+        "kind": "constructor"
+      }
+    ]
+  },
+  "ParticleEmitter2D": {
+    "constructible": true,
+    "parent": "EffectRenderer2D",
+    "enum": false,
+    "members": [
+      {
+        "name": "embers",
+        "signature": "public static ParticleEmitter2D embers()",
+        "parameters": [],
+        "kind": "method"
+      },
+      {
+        "name": "flame",
+        "signature": "public static ParticleEmitter2D flame()",
+        "parameters": [],
+        "kind": "method"
+      },
+      {
+        "name": "setSeed",
+        "signature": "public ParticleEmitter2D setSeed(int seed)",
+        "parameters": [
+          "int seed"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "stop",
+        "signature": "public void stop()",
+        "parameters": [],
+        "kind": "method"
+      },
+      {
+        "name": "getParticleCount",
+        "signature": "public int getParticleCount()",
+        "parameters": [],
+        "kind": "method"
+      },
+      {
+        "name": "burst",
+        "signature": "public void burst(int count)",
+        "parameters": [
+          "int count"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "onUpdate",
+        "signature": "public void onUpdate(double dt)",
+        "parameters": [
+          "double dt"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "drawEffect",
+        "signature": "public void drawEffect(double x,double y)",
+        "parameters": [
+          "double x",
+          "double y"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "ParticleEmitter2D",
+        "signature": "public ParticleEmitter2D()",
+        "parameters": [],
+        "kind": "constructor"
+      },
+      {
+        "name": "rate",
+        "signature": "double rate",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "lifetime",
+        "signature": "double lifetime",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "speed",
+        "signature": "double speed",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "direction",
+        "signature": "double direction",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "spread",
+        "signature": "double spread",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "gravity",
+        "signature": "double gravity",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "size",
+        "signature": "double size",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "maxParticles",
+        "signature": "int maxParticles",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "emitting",
+        "signature": "boolean emitting",
+        "kind": "field",
+        "static": false
+      }
+    ]
+  },
+  "Lightning2D": {
+    "constructible": true,
+    "parent": "EffectRenderer2D",
+    "enum": false,
+    "members": [
+      {
+        "name": "setPoints",
+        "signature": "public Lightning2D setPoints(Vector2[] values)",
+        "parameters": [
+          "Vector2[] values"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "getPoints",
+        "signature": "public Vector2[] getPoints()",
+        "parameters": [],
+        "kind": "method"
+      },
+      {
+        "name": "onCreate",
+        "signature": "public void onCreate()",
+        "parameters": [],
+        "kind": "method"
+      },
+      {
+        "name": "onUpdate",
+        "signature": "public void onUpdate(double dt)",
+        "parameters": [
+          "double dt"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "drawEffect",
+        "signature": "public void drawEffect(double x,double y)",
+        "parameters": [
+          "double x",
+          "double y"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "Lightning2D",
+        "signature": "public Lightning2D(Vector2[] points)",
+        "parameters": [
+          "Vector2[] points"
+        ],
+        "kind": "constructor"
+      },
+      {
+        "name": "Lightning2D",
+        "signature": "public Lightning2D(Vector2[] points,double seconds)",
+        "parameters": [
+          "Vector2[] points",
+          "double seconds"
+        ],
+        "kind": "constructor"
+      },
+      {
+        "name": "duration",
+        "signature": "double duration",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "remaining",
+        "signature": "double remaining",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "jitter",
+        "signature": "double jitter",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "thickness",
+        "signature": "double thickness",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "seed",
+        "signature": "int seed",
+        "kind": "field",
+        "static": false
+      }
+    ]
+  },
+  "HitSlash2D": {
+    "constructible": true,
+    "parent": "EffectRenderer2D",
+    "enum": false,
+    "members": [
+      {
+        "name": "onUpdate",
+        "signature": "public void onUpdate(double dt)",
+        "parameters": [
+          "double dt"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "drawEffect",
+        "signature": "public void drawEffect(double x,double y)",
+        "parameters": [
+          "double x",
+          "double y"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "HitSlash2D",
+        "signature": "public HitSlash2D(double dx,double dy)",
+        "parameters": [
+          "double dx",
+          "double dy"
+        ],
+        "kind": "constructor"
+      },
+      {
+        "name": "HitSlash2D",
+        "signature": "public HitSlash2D(double dx,double dy,double radius,double seconds)",
+        "parameters": [
+          "double dx",
+          "double dy",
+          "double radius",
+          "double seconds"
+        ],
+        "kind": "constructor"
+      },
+      {
+        "name": "duration",
+        "signature": "double duration",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "angle",
+        "signature": "double angle",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "radius",
+        "signature": "double radius",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "remaining",
+        "signature": "double remaining",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "arc",
+        "signature": "double arc",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "thickness",
+        "signature": "double thickness",
+        "kind": "field",
+        "static": false
+      }
+    ]
+  },
+  "DestroyAfter": {
+    "constructible": true,
+    "parent": "Component",
+    "enum": false,
+    "members": [
+      {
+        "name": "onUpdate",
+        "signature": "public void onUpdate(double dt)",
+        "parameters": [
+          "double dt"
+        ],
+        "kind": "method"
+      },
+      {
+        "name": "DestroyAfter",
+        "signature": "public DestroyAfter(double seconds)",
+        "parameters": [
+          "double seconds"
+        ],
+        "kind": "constructor"
+      },
+      {
+        "name": "remaining",
+        "signature": "double remaining",
+        "kind": "field",
+        "static": false
+      }
+    ]
+  },
+  "SplinePath": {
+    "constructible": false,
+    "members": [
+      {
+        "name": "polyline",
+        "signature": "public static SplinePath polyline(Vector2[] points)",
+        "parameters": [
+          "Vector2[] points"
+        ],
+        "kind": "method",
+        "static": true
+      },
+      {
+        "name": "quadratic",
+        "signature": "public static SplinePath quadratic(Vector2 a, Vector2 b, Vector2 c)",
+        "parameters": [
+          "Vector2 a",
+          "Vector2 b",
+          "Vector2 c"
+        ],
+        "kind": "method",
+        "static": true
+      },
+      {
+        "name": "cubic",
+        "signature": "public static SplinePath cubic(Vector2 a, Vector2 b, Vector2 c, Vector2 d)",
+        "parameters": [
+          "Vector2 a",
+          "Vector2 b",
+          "Vector2 c",
+          "Vector2 d"
+        ],
+        "kind": "method",
+        "static": true
+      },
+      {
+        "name": "circle",
+        "signature": "public static SplinePath circle(double x, double y, double radius)",
+        "parameters": [
+          "double x",
+          "double y",
+          "double radius"
+        ],
+        "kind": "method",
+        "static": true
+      },
+      {
+        "name": "getPoint",
+        "signature": "public Vector2 getPoint(double t)",
+        "parameters": [
+          "double t"
+        ],
+        "kind": "method",
+        "static": false
+      },
+      {
+        "name": "getTangent",
+        "signature": "public Vector2 getTangent(double t)",
+        "parameters": [
+          "double t"
+        ],
+        "kind": "method",
+        "static": false
+      },
+      {
+        "name": "getLength",
+        "signature": "public double getLength()",
+        "parameters": [],
+        "kind": "method",
+        "static": false
+      },
+      {
+        "name": "getPointAtDistance",
+        "signature": "public Vector2 getPointAtDistance(double distance)",
+        "parameters": [
+          "double distance"
+        ],
+        "kind": "method",
+        "static": false
+      }
+    ]
+  },
+  "PathFollower": {
+    "constructible": true,
+    "parent": "Component",
+    "members": [
+      {
+        "name": "PathFollower",
+        "signature": "public PathFollower(SplinePath path,double speed)",
+        "parameters": [
+          "SplinePath path",
+          "double speed"
+        ],
+        "kind": "constructor"
+      },
+      {
+        "name": "path",
+        "signature": "SplinePath path",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "speed",
+        "signature": "double speed",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "mode",
+        "signature": "String mode",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "distance",
+        "signature": "double distance",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "playing",
+        "signature": "boolean playing",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "rotateToPath",
+        "signature": "boolean rotateToPath",
+        "kind": "field",
+        "static": false
+      },
+      {
+        "name": "play",
+        "signature": "public PathFollower play()",
+        "parameters": [],
+        "kind": "method",
+        "static": false
+      },
+      {
+        "name": "stop",
+        "signature": "public PathFollower stop()",
+        "parameters": [],
+        "kind": "method",
+        "static": false
+      },
+      {
+        "name": "restart",
+        "signature": "public PathFollower restart()",
+        "parameters": [],
+        "kind": "method",
+        "static": false
+      }
+    ]
+  },
+  "ActionSequence": {
+    "constructible": true,
+    "parent": "Component",
+    "members": [
+      {
+        "name": "ActionSequence",
+        "signature": "public ActionSequence()",
+        "parameters": [],
+        "kind": "constructor"
+      },
+      {
+        "name": "call",
+        "signature": "public ActionSequence call(Runnable action)",
+        "parameters": [
+          "Runnable action"
+        ],
+        "kind": "method",
+        "static": false
+      },
+      {
+        "name": "delay",
+        "signature": "public ActionSequence delay(double seconds)",
+        "parameters": [
+          "double seconds"
+        ],
+        "kind": "method",
+        "static": false
+      },
+      {
+        "name": "play",
+        "signature": "public ActionSequence play()",
+        "parameters": [],
+        "kind": "method",
+        "static": false
+      },
+      {
+        "name": "cancel",
+        "signature": "public ActionSequence cancel()",
+        "parameters": [],
+        "kind": "method",
+        "static": false
+      },
+      {
+        "name": "isRunning",
+        "signature": "public boolean isRunning()",
+        "parameters": [],
+        "kind": "method",
+        "static": false
+      },
+      {
+        "name": "onComplete",
+        "signature": "public ActionSequence onComplete(Runnable action)",
+        "parameters": [
+          "Runnable action"
+        ],
+        "kind": "method",
+        "static": false
+      },
+      {
+        "name": "onCancel",
+        "signature": "public ActionSequence onCancel(Runnable action)",
+        "parameters": [
+          "Runnable action"
+        ],
+        "kind": "method",
+        "static": false
       }
     ]
   }

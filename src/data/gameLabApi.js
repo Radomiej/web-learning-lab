@@ -6,6 +6,19 @@ const api = (name, category, signature, description, example, kind = 'Class') =>
 });
 
 export const gameLabApi = [
+  api("SplinePath","Ruch i sekwencje","SplinePath.cubic(a,b,c,d)","Niezmienna ścieżka w świecie: łamana, kwadratowy/sześcienny Bézier albo okrąg. getPoint(t) używa t w [0,1], getPointAtDistance(d) odległości w px. Krzywe mają przybliżoną długość z 256 odcinków.","const path = GameLab.SplinePath.circle(320,240,100);"),
+  api("PathFollower","Ruch i sekwencje","new PathFollower(path, speed)","Komponent prowadzący obiekt po SplinePath z prędkością px/s. mode: once, loop, ping-pong; rotateToPath ustawia obrót. WORLD, więc pauza zatrzymuje ruch. Ustawia transform bez rozwiązywania kolizji.","object.addComponent(new GameLab.PathFollower(path,120));"),
+  api("ActionSequence","Ruch i sekwencje","new ActionSequence()","Jedna sekwencja koordynuje wiele GameObjectów. call(action) uruchamia funkcję, delay(seconds) czeka; play od początku, cancel zatrzymuje przyszłe kroki. onCancel służy do anulowania tweenów i odblokowania sterowania. Max 64 kroki, czas WORLD.","const seq = object.addComponent(new GameLab.ActionSequence());\nseq.call(() => firstAction()).delay(.2).call(() => secondAction()).play();"),
+
+  api('EffectRenderer2D','Efekty','class EffectRenderer2D extends ShapeRenderer','Baza rendererów efektów. Użyj gotowego ParticleEmitter2D, Lightning2D lub HitSlash2D. Silnik wywołuje drawEffect; nie uruchamiaj go ręcznie. Efekty uczestniczą w sortowaniu world/screen, layer i order.','object.addComponent(GameLab.ParticleEmitter2D.flame());'),
+  api('ParticleEmitter2D','Efekty','new ParticleEmitter2D()','Emiter z pulą do 256 cząstek, bez osobnego GameObject dla każdej. Presety flame() i embers(); rate w cząstkach/s, lifetime w sekundach, kierunek/spread w radianach. stop() wygasza istniejące cząstki, burst(n) działa również po stop. Kolor #RRGGBB.','const torch=this.createObject("Flame").setPosition(200,300);\ntorch.addComponent(GameLab.ParticleEmitter2D.flame());','Constructor'),
+  api('Lightning2D','Efekty','new Lightning2D(points, seconds?)','Łańcuch błyskawicy przez 2–16 punktów świata. Kopiuje punkty; jitter zmienia punkty pośrednie. setPoints aktualizuje geometrię bez resetu czasu. Po wygaśnięciu usuwa komponent, zachowuje właściciela.','const o=this.createObject("Bolt");\no.addComponent(new GameLab.Lightning2D([{x:100,y:150},{x:260,y:90},{x:420,y:230}],.3));\no.addComponent(new GameLab.DestroyAfter(.35));','Constructor'),
+  api('HitSlash2D','Efekty','new HitSlash2D(dx?, dy?, radius?, seconds?)','Krótki kierunkowy ślad cięcia wokół właściciela. Kierunek (0,0) oznacza prawo; rozmiar w pikselach, czas w sekundach. To tylko grafika, bez obrażeń. Wygaszenie usuwa komponent.','const o=this.createObject("Slash").setPosition(300,200);\no.addComponent(new GameLab.HitSlash2D(1,0,45,.22));\no.addComponent(new GameLab.DestroyAfter(.3));','Constructor'),
+  api('DestroyAfter','Efekty','new DestroyAfter(seconds)','Po zadanym czasie usuwa cały obiekt właściciela. Dodawaj jawnie do osobnych obiektów efektów/pocisków; nie do gracza. WORLD domyślnie.','effect.addComponent(new GameLab.DestroyAfter(.5));','Constructor'),
+
+  api('ObjectQuery','Scena','game.query()','Łączy filtry AND: named(name), tagged(...tags), with(...types), onLayers(mask), activeOnly(). all() zwraca nową listę według ID, first() obiekt lub null. Zapytanie ocenia bieżący stan przy każdym wykonaniu.','const units=this.query().tagged("unit","selected").with(GameLab.CharacterController2D).activeOnly().all();'),
+  api('NinePatch','Grafika i UI','new NinePatch(width?, height?)','Panel ekranowy z dziewięciu części atlasu. texture, border (piksele docelowych narożników), layer i order; domyślnie order=-1, więc etykiety są nad panelem. UITransform opcjonalny.','const panel=this.createObject("Panel").setPosition(320,240);\npanel.addComponent(new GameLab.NinePatch(300,160));','Constructor'),
+  api('FloatingText','Grafika i UI','new FloatingText(text, seconds?, rise?)','Tekst unoszony o rise pikseli przez seconds sekund. Działa podczas pauzy i usuwa cały obiekt właściciela po czasie. Domyślnie world; space="screen" tworzy napis HUD. Używaj osobnego obiektu.','this.createObject("XP").setPosition(200,150).addComponent(new GameLab.FloatingText("+10 XP",.8,40));','Constructor'),
   api('Game', 'Scena', 'class Game', 'Bazowa klasa sceny. Nadpisz hooki onCreate/onUpdate; stan gry trzymaj w scenie lub komponentach.', 'class MyGame extends GameLab.Game {\n  onCreate() {\n    const player = this.createObject("Player");\n  }\n}\nGameLab.run(MyGame);'),
   api('GameObject', 'Obiekty', 'class GameObject', 'Obiekt sceny z nazwą, pozycją, skalą i komponentami. Tworzy go Game.createObject().', 'const enemy = this.createObject("Enemy");\nenemy.setPosition(120, 80);'),
   api('Component', 'Komponenty', 'class Component', 'Bazowa klasa własnych zachowań. this.gameObject wskazuje właściciela, a this.game zwraca scenę.', 'class PlayerMove extends GameLab.Component {\n  onUpdate(delta) {\n    this.transform.x += 80 * delta;\n  }\n}'),
@@ -27,7 +40,7 @@ export const gameLabApi = [
   api('Collider2D', 'Ruch i kolizje', 'new Collider2D(width?, height?)', 'Jawna prostokątna bryła 32×32. Rozmiar kolizji nie zależy od sprite ani skali grafiki. asTrigger() czyni ją wykrywającą bez blokowania; layer/mask filtrują kontakty.', 'wall.addComponent(new GameLab.Collider2D(40,80));\ncoin.addComponent(new GameLab.Collider2D(20,20).asTrigger());', 'Constructor'),
   api('CircleCollider2D', 'Ruch i kolizje', 'new CircleCollider2D(radius)', 'Jawna kołowa bryła o promieniu w pikselach świata; width i height to jego średnica.', 'player.addComponent(new GameLab.CircleCollider2D(12));', 'Constructor'),
   api('Projectile2D', 'Ruch i kolizje', 'new Projectile2D(dx, dy, speed?, lifetime?, owner?)', 'Pocisk wykrywa cele na całej drodze ruchu. owner, hitLayers i maxHits wybierają trafienia.', 'shot.addComponent(new GameLab.Projectile2D(1,0,300,2,player));', 'Constructor'),
-  api('Layers', 'Ruch i kolizje', 'GameLab.Layers.ENEMY', 'Zamrożone nazwane warstwy kolizji: DEFAULT, ENEMY, PLAYER, PROJECTILE, PICKUP, WALL i ALL dla layer, mask, hitLayers i zapytań physics.', 'enemyCollider.layer = GameLab.Layers.ENEMY;\nmotion.hitLayers = GameLab.Layers.ENEMY;'),
+  api('Layers', 'Ruch i kolizje', 'GameLab.Layers.ENEMY', 'bit(0..30), combine(...masks), NONE=0. Zamrożone nazwane warstwy kolizji: DEFAULT, ENEMY, PLAYER, PROJECTILE, PICKUP, WALL i ALL dla layer, mask, hitLayers i zapytań physics.', 'enemyCollider.layer = GameLab.Layers.ENEMY;\nmotion.hitLayers = GameLab.Layers.ENEMY;'),
   api('Assets', 'Zasoby', 'GameLab.Assets.PLAYER01', 'Wspólny katalog sprite i UI. Java używa enum Assets, JavaScript zamrożonych stałych o tych samych nazwach. Pełna lista i podgląd: zakładka Assety.', 'player.addComponent(new GameLab.Sprite(GameLab.Assets.PLAYER01));'),
   api('UITransform', 'Grafika i UI', 'new UITransform(width?, height?)', 'Wymiary, kotwica i pivot UI. Pozycja obiektu wyznacza margines od kotwicy.', 'const ui=panel.addComponent(new GameLab.UITransform(200,30));\nui.anchor=GameLab.UIAnchor.TOP_LEFT;', 'Constructor'),
   api('UIAnchor', 'Grafika i UI', 'GameLab.UIAnchor.TOP_LEFT', 'Kotwice: TOP_LEFT, TOP_CENTER, TOP_RIGHT, CENTER_LEFT, CENTER, CENTER_RIGHT, BOTTOM_LEFT, BOTTOM_CENTER, BOTTOM_RIGHT.'),
@@ -42,7 +55,7 @@ export const gameLabApi = [
   api('Steering2D','AI','class Steering2D extends Component','Baza generatora kierunku AI. Wymaga CharacterController2D; jeden aktywny generator na obiekt. Podklasa implementuje direction(x,y,distance).'),
   api('FollowTarget2D','AI','new FollowTarget2D(target)','Podąża za celem tej samej sceny. speed=100 px/s, stopDistance=32 px; brak aktywnego celu zatrzymuje ruch.','enemy.addComponent(new GameLab.FollowTarget2D(player)).speed=60;','Constructor'),
   api('FleeTarget2D','AI','new FleeTarget2D(target)','Ucieka od zagrożenia do safeDistance=200 px. Przy wspólnym środku wybiera kierunek w prawo.','enemy.addComponent(new GameLab.FleeTarget2D(player));','Constructor'),
-  api('FlankTarget2D','AI','new FlankTarget2D(target)','Zbliża się do radius=100 px i obiega cel. clockwise wybiera kierunek; speed jest w px/s.','const ai=enemy.addComponent(new GameLab.FlankTarget2D(player));\nai.clockwise=false;','Constructor'),
+  api('FlankTarget2D','AI','new FlankTarget2D(target)','Zbliża się do radius=100 px i obiega cel. clockwise wybiera kierunek; speed jest w px/s. Wymaga collidera i CharacterController2D na tym samym obiekcie oraz tylko jednego aktywnego Steering2D.','enemy.addComponent(new GameLab.CircleCollider2D(10));\nenemy.addComponent(new GameLab.CharacterController2D());\nconst ai=enemy.addComponent(new GameLab.FlankTarget2D(player));\nai.clockwise=false;','Constructor'),
   api('ObstacleAvoidance2D','AI','new ObstacleAvoidance2D()','Koryguje kierunek lokalnie przez zapytania przestrzenne. lookAhead=80 px, weight=2. Ignoruje triggery; nie wyszukuje drogi w labiryncie.','enemy.addComponent(new GameLab.ObstacleAvoidance2D());','Constructor'),
   api('TopDownCharacterController2D','Ruch i kolizje','new TopDownCharacterController2D()','Ruch bez grawitacji i odczytu klawiszy. walkSpeed=120, runSpeed=240 px/s, automatyczne flipX sprite. Zastępuje CharacterController2D na postaci.','controller.walk(1,0);\ncontroller.run(-1,0);','Constructor'),
   api('PlatformerCharacterController2D','Ruch i kolizje','new PlatformerCharacterController2D()','Ruch poziomy, grawitacja i pojedynczy skok z podłoża. Użyj prostokątnego collidera; gravity=900, jumpSpeed=340, maxFallSpeed=600.','controller.walk(1);\nif(this.game.input.isKeyPressed(GameLab.Keys.SPACE))controller.jump();','Constructor'),
@@ -52,7 +65,20 @@ export const gameLabApi = [
 ];
 
 export const gameLabMembers = {
-  Game: ['canvas', 'input', 'time', 'physics', 'random', 'audio', 'background', 'createObject', 'find', 'getObjects', 'getObjectsWith', 'getObjectsWithTag', 'pause', 'resume', 'isPaused', 'getCameraView', 'setWorldBounds', 'clearWorldBounds', 'getViewportWidth', 'getViewportHeight', 'onCreate', 'onUpdate', 'onDrawUI', 'onDestroy'],
+  SplinePath: ["polyline", "quadratic", "cubic", "circle", "getPoint", "getTangent", "getLength", "getPointAtDistance"],
+  PathFollower: ["path", "speed", "mode", "distance", "playing", "rotateToPath", "play", "stop", "restart"],
+  ActionSequence: ["call", "delay", "play", "cancel", "isRunning", "onComplete", "onCancel"],
+
+  EffectRenderer2D: ['space','layer','order','color'],
+  ParticleEmitter2D: ['flame','embers','setSeed','stop','burst','getParticleCount','rate','lifetime','speed','direction','spread','gravity','size','maxParticles','emitting','color','space','layer','order'],
+  Lightning2D: ['setPoints','getPoints','duration','remaining','jitter','thickness','seed','color','space','layer','order'],
+  HitSlash2D: ['duration','remaining','radius','arc','thickness','color','space','layer','order'],
+  DestroyAfter: ['remaining','updateMode'],
+
+  ObjectQuery: ['anyTag','withoutTag','named','tagged','with','onLayers','activeOnly','all','first'],
+  NinePatch: ['width','height','texture','border','space','layer','order'],
+  FloatingText: ['text','fontSize','color','space','layer','order','remainingLifetime','speedY'],
+  Game: ['query','findAll','getObjectsInLayer','getPointerWorldPosition','canvas', 'input', 'time', 'physics', 'random', 'audio', 'background', 'createObject', 'find', 'getObjects', 'getObjectsWith', 'getObjectsWithTag', 'pause', 'resume', 'isPaused', 'getCameraView', 'setWorldBounds', 'clearWorldBounds', 'getViewportWidth', 'getViewportHeight', 'onCreate', 'onUpdate', 'onDrawUI', 'onDestroy'],
   GameObject: ['id', 'name', 'game', 'transform', 'active', 'destroyed', 'setPosition', 'setActive', 'addComponent', 'getComponent', 'getComponents', 'requireComponent', 'hasComponent', 'removeComponent', 'removeComponents', 'onComponentChange', 'addTag', 'removeTag', 'hasTag', 'getTags', 'destroy'],
   Component: ['game', 'getGame', 'gameObject', 'transform', 'enabled', 'setEnabled', 'updateMode', 'onCreate', 'onUpdate', 'onLateUpdate', 'onEnable', 'onDisable', 'onDrawBackground', 'onDrawUI', 'onDestroy', 'onCollision', 'onTrigger', 'onComponentChange', 'getComponent', 'getComponents', 'requireComponent', 'hasComponent', 'removeComponents'],
   Transform: ['x', 'y', 'rotation', 'scale', 'visualOffset'],
@@ -61,17 +87,17 @@ export const gameLabMembers = {
   Keys: Object.keys(Keys),
   UIAnchor: ['TOP_LEFT','TOP_CENTER','TOP_RIGHT','CENTER_LEFT','CENTER','CENTER_RIGHT','BOTTOM_LEFT','BOTTOM_CENTER','BOTTOM_RIGHT'],
   UITransform: ['width','height','anchor','pivot','getBounds','getCenter'],
-  ProgressBar: ['setProgress','getProgress','setValue','width','height','frame','track','fill'],
-  Button: ['width','height','texture','border','text','onClick','focused','activate','focus','blur','isFocused'],
+  ProgressBar: ['layer','order','setProgress','getProgress','setValue','width','height','frame','track','fill'],
+  Button: ['layer','order','width','height','texture','border','text','onClick','focused','activate','focus','blur','isFocused'],
   Collider2D: ['width','height','layer','mask','isTrigger','asTrigger','getBounds','onContactEnter'],
   CircleCollider2D: ['radius','width','height','layer','mask','isTrigger','asTrigger','getBounds','onContactEnter'],
-  Layers: ['DEFAULT','ENEMY','PLAYER','PROJECTILE','PICKUP','WALL','ALL'],
+  Layers: ['NONE','bit','combine','DEFAULT','ENEMY','PLAYER','PROJECTILE','PICKUP','WALL','ALL'],
   Projectile2D: ['direction','speed','remainingLifetime','owner','maxHits','hitLayers','hits'],
   Physics2D: ['queryRadius','findNearest','refresh','overlaps','stats'],
   Vector2: ['x','y','set','copy','length','lengthSquared','normalized'],
   Random: ['setSeed','next','nextInt','range'],
   Time: ['deltaTime','elapsed','unscaledDeltaTime','unscaledElapsed'],
-  Canvas: ['drawRect', 'drawCircle', 'drawText', 'drawCenteredText', 'drawTileMap', 'drawSprite', 'drawNinePatch', 'drawProgressBar', 'clear', 'width', 'height', 'getWidth', 'getHeight'],
+  Canvas: ['drawLine','drawRect', 'drawCircle', 'drawText', 'drawCenteredText', 'drawTileMap', 'drawSprite', 'drawNinePatch', 'drawProgressBar', 'clear', 'width', 'height', 'getWidth', 'getHeight'],
   CharacterController2D: ['getDirection','move', 'velocity', 'constrainToBounds', 'onAfterMove'],
   Tweens: ['position', 'scale', 'rotation', 'shake'],
   Tween: ['cancel', 'onComplete', 'updateMode', 'easing', 'completed', 'cancelled'],
@@ -88,7 +114,7 @@ export const gameLabMembers = {
   FlankTarget2D: ['target','speed','radius','clockwise'],
   ObstacleAvoidance2D: ['lookAhead','weight','steer'],
   TopDownCharacterController2D: ['getDirection','move','velocity','constrainToBounds','onAfterMove','walkSpeed','runSpeed','walk','run','stop','setRunning','isWalk','isRunning'],
-  PlatformerCharacterController2D: ['getDirection','move','velocity','constrainToBounds','onAfterMove','walkSpeed','runSpeed','walk','run','stop','setRunning','isWalk','isRunning','gravity','jumpSpeed','maxFallSpeed','jump','isGrounded'],
+  PlatformerCharacterController2D: ['getDirection','move','velocity','constrainToBounds','onAfterMove','walkSpeed','runSpeed','walk','run','stop','setRunning','isWalk','isRunning','gravity','jumpSpeed','maxFallSpeed','jump','isGrounded','resetVerticalMotion'],
   KeyPressed: ['key','action'],
   KeyDoublePressed: ['key','action','maxDelaySeconds'],
   NoneOfKeysPressed: ['keys','action'],
@@ -98,6 +124,21 @@ export const gameLabMembers = {
 };
 
 export const gameLabMemberDocs = {
+  anyTag: 'anyTag(...tags) dopuszcza dowolny z podanych tagów (OR). tagged nadal wymaga wszystkich tagów (AND). Puste anyTag nie dodaje filtra.',
+  withoutTag: 'withoutTag(...tags) wyklucza obiekty mające którykolwiek z tagów (NOT). Można łączyć z named, tagged, with i onLayers.',
+  drawLine: 'drawLine(x1,y1,x2,y2,color,width=2): odcinek o dodatniej grubości. Działa na istniejącym protokole prostokąta, respektuje kamerę; zerowa długość niczego nie rysuje.',
+  burst: 'burst(n): jednorazowa emisja; pula ma maksymalnie 256 miejsc, nadmiar jest odrzucany. Działa po stop(). Najpierw dodaj emiter do obiektu.',
+  getParticleCount: 'Liczba żywych cząstek. stop() nie usuwa już wyemitowanych cząstek ani właściciela.',
+  setPoints: 'setPoints(points): kopia 2–16 skończonych punktów świata (|x|,|y|<=10000000). Odcinki zerowej długości pomijane. Nie resetuje czasu błyskawicy.',
+
+  query: 'query() → ObjectQuery. Filtry łączą się przez AND. tagged wymaga wszystkich tagów, with wszystkich komponentów; onLayers przyjmuje maskę OR. Wyniki domyślnie obejmują inactive i wyłączone komponenty; activeOnly filtruje aktywność obiektu. Warstwa dotyczy collidera, nie kolejności grafiki.',
+  findAll: 'findAll(name): wszystkie nieusunięte obiekty o dokładnej nazwie, według ID. find(name) zwraca pierwszy albo null.',
+  getObjectsInLayer: 'getObjectsInLayer(mask): obiekty z colliderem na dowolnej warstwie maski. Obejmuje inactive i wyłączone collidery; do zapytań przestrzennych aktywnej fizyki użyj physics.queryRadius.',
+  getPointerWorldPosition: 'getPointerWorldPosition(): kopia pozycji myszy w świecie aktywnej kamery; null przed pierwszym zdarzeniem pointer. UI używa input.getPointerPosition(). Bez kamery screen=world.',
+  bit: 'Layers.bit(index): bit warstwy o indeksie całkowitym 0..30. Indeksy 0..5 zajmują istniejące stałe. Pierwsza własna warstwa: bit(6)=64.',
+  combine: 'Layers.combine(...masks): OR masek; pusta lista daje NONE=0. Maski muszą być całkowite, nieujemne i nie większe niż ALL.',
+  resetVerticalMotion: 'resetVerticalMotion(): zeruje prędkość pionową i stan grounded. Po setPosition(checkpointX,checkpointY) wywołaj na kontrolerze platformówki, aby przerwać spadanie.',
+
   createObject: 'Tworzy obiekt sceny: createObject(name?) → GameObject.',
   find: 'Znajduje pierwszy nieusunięty obiekt po nazwie: find(name) → GameObject | null.',
   setPosition: 'Ustawia pozycję środka obiektu w pikselach: setPosition(x, y). Zwraca obiekt.',
@@ -225,6 +266,7 @@ export const gameLabAssetGroups = [
 // Components students attach with object.addComponent(new GameLab.X()).
 // Names refer to entries in gameLabApi — the guide renders their signatures.
 export const gameLabComponentGroups = [
+  {label:'Ruch i sekwencje',hint:'Ścieżka określa trasę, sekwencja kolejność akcji wielu obiektów.',names:['PathFollower','ActionSequence']},
   { label: 'Wygląd i tekst', hint: 'Co widać na ekranie i gdzie.', names: ['Sprite', 'ShapeRenderer', 'TextRenderer', 'TileMap', 'ControlsHint'] },
   { label: 'Ruch postaci', hint: 'Prędkość w px/s ustawiana na klatkę.', names: ['CharacterController2D', 'TopDownCharacterController2D', 'PlatformerCharacterController2D'] },
   { label: 'Kolizje i pociski', hint: 'Fizyczny kontakt, obszary i trafienia.', names: ['Collider2D', 'CircleCollider2D', 'Projectile2D'] },

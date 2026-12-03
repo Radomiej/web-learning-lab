@@ -461,3 +461,21 @@ button:focus-visible, textarea:focus-visible, iframe:focus-visible, .monaco-edit
 .movement-hint { margin: 10px 0; }
 .movement-hint-content { margin-top: 8px; padding: 12px; border: 1px solid #b9d2df; border-radius: 10px; background: #eff8fb; color: #183847; font-size: 14px; line-height: 1.6; }
 .movement-hint-content pre { overflow-x: auto; padding: 8px; background: #142234; color: #eef7ff; border-radius: 6px; }
+
+.game-tutor-history > .tutor-tool-call { display: block; width: 100%; max-width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-left: 3px solid #117d83; background: var(--paper, #fff); border-radius: 10px; padding: 10px 12px; font-size: 12px; }
+.tutor-tool-call header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.tutor-tool-call header span { flex-shrink: 0; font-size: 11px; color: var(--ink-500, #506477); }
+.tutor-tool-call .tutor-tool-name { display: block; margin-top: 4px; font-size: 10px; color: var(--ink-500, #506477); overflow-wrap: anywhere; }
+.tutor-tool-call details { margin-top: 8px; }
+.tutor-tool-call summary { cursor: pointer; overflow-wrap: anywhere; }
+.tutor-tool-call pre { margin: 8px 0 0; max-height: 220px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 11px/1.5 var(--mono, monospace); }
+.game-tutor-history > .tutor-tool-call[data-status="failed"], .game-tutor-history > .tutor-tool-call[data-status="unavailable"] { border-left-color: #b04a27; }
+.tutor-tool-call[data-status="running"] header span::before { content: '● '; color: #117d83; }
+
+.tutor-tool-image { margin: 10px 0 0; }
+.tutor-tool-image img { display: block; width: 100%; max-height: 240px; height: auto; object-fit: contain; border-radius: 6px; background: #102c40; }
+.tutor-tool-image figcaption { margin-top: 5px; font-size: 10px; color: var(--ink-500, #506477); }
+
+.game-preview-host--fullscreen { position:relative; z-index:1000; overflow:visible; }
+.game-preview--fullscreen { z-index:1001; overflow:auto; background:var(--canvas,#f3f7fa); }
+.game-preview--fullscreen .preview-frame-wrap,.game-preview--fullscreen .preview-frame { background:#0a1524; }

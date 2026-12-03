@@ -5,7 +5,7 @@ const parameterName=p=>p.trim().split(/\s+/).at(-1);
 const jsSignature=m=>`${m.name}(${m.parameters.map(parameterName).join(', ')})`;
 const methodSnippet=m=>`${m.name}(${m.parameters.map((p,i)=>'${'+(i+1)+':'+parameterName(p)+'}').join(', ')})`;
 
-export const callableMembers = new Set([
+export const callableMembers = new Set(['polyline','quadratic','cubic','circle','getPoint','getTangent','getLength','getPointAtDistance','restart','call','delay','onCancel','anyTag','withoutTag','drawLine','flame','embers','setPoints','getPoints','burst','getParticleCount','query','findAll','getObjectsInLayer','getPointerWorldPosition','named','tagged','with','onLayers','activeOnly','all','first','bit','combine','resetVerticalMotion',
   'walk', 'run', 'stop', 'setRunning', 'isWalk', 'isRunning', 'jump', 'isGrounded', 'steer',
   'createObject', 'find', 'setPosition', 'addComponent', 'getComponent', 'removeComponent',
   'destroy', 'onCreate', 'onUpdate', 'onDrawUI', 'onDestroy', 'onCollision', 'onTrigger',
@@ -45,7 +45,7 @@ function entryCompletion(monaco, model, position, item) {
 }
 
 function memberOwner(source, suffix) {
-  if (/\bGameLab\.(Assets|InputManager|UIAnchor|ShapeRenderer|Keys|Layers)\.$/.test(suffix)) return suffix.match(/GameLab\.(\w+)\.$/)[1];
+  if (/\bGameLab\.(Assets|InputManager|UIAnchor|ShapeRenderer|Keys|Layers|ParticleEmitter2D)\.$/.test(suffix)) return suffix.match(/GameLab\.(\w+)\.$/)[1];
   if (/\bGameLab\.Tweens\.$/.test(suffix)) return 'Tweens';
   if (/\.transform\.(?:scale|visualOffset)\.$/.test(suffix)) return 'Vector2';
   if (/\.transform\.$/.test(suffix)) return 'Transform';

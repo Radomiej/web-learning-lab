@@ -52,6 +52,22 @@
       "kind": "Class",
       "members": [
         {
+          "name": "query",
+          "description": "query() → ObjectQuery. Filtry łączą się przez AND. tagged wymaga wszystkich tagów, with wszystkich komponentów; onLayers przyjmuje maskę OR. Wyniki domyślnie obejmują inactive i wyłączone komponenty; activeOnly filtruje aktywność obiektu. Warstwa dotyczy collidera, nie kolejności grafiki."
+        },
+        {
+          "name": "findAll",
+          "description": "findAll(name): wszystkie nieusunięte obiekty o dokładnej nazwie, według ID. find(name) zwraca pierwszy albo null."
+        },
+        {
+          "name": "getObjectsInLayer",
+          "description": "getObjectsInLayer(mask): obiekty z colliderem na dowolnej warstwie maski. Obejmuje inactive i wyłączone collidery; do zapytań przestrzennych aktywnej fizyki użyj physics.queryRadius."
+        },
+        {
+          "name": "getPointerWorldPosition",
+          "description": "getPointerWorldPosition(): kopia pozycji myszy w świecie aktywnej kamery; null przed pierwszym zdarzeniem pointer. UI używa input.getPointerPosition(). Bez kamery screen=world."
+        },
+        {
           "name": "canvas",
           "description": null
         },
@@ -767,6 +783,10 @@
       "kind": "Class",
       "members": [
         {
+          "name": "drawLine",
+          "description": "drawLine(x1,y1,x2,y2,color,width=2): odcinek o dodatniej grubości. Działa na istniejącym protokole prostokąta, respektuje kamerę; zerowa długość niczego nie rysuje."
+        },
+        {
           "name": "drawRect",
           "description": "Rysuje prostokąt ze środkiem w (x, y): drawRect(x, y, width, height, color?)."
         },
@@ -1028,10 +1048,22 @@
       "name": "Layers",
       "category": "Ruch i kolizje",
       "signature": "GameLab.Layers.ENEMY",
-      "description": "Zamrożone nazwane warstwy kolizji: DEFAULT, ENEMY, PLAYER, PROJECTILE, PICKUP, WALL i ALL dla layer, mask, hitLayers i zapytań physics.",
+      "description": "bit(0..30), combine(...masks), NONE=0. Zamrożone nazwane warstwy kolizji: DEFAULT, ENEMY, PLAYER, PROJECTILE, PICKUP, WALL i ALL dla layer, mask, hitLayers i zapytań physics.",
       "example": "enemyCollider.layer = GameLab.Layers.ENEMY;\nmotion.hitLayers = GameLab.Layers.ENEMY;",
       "kind": "Class",
       "members": [
+        {
+          "name": "NONE",
+          "description": null
+        },
+        {
+          "name": "bit",
+          "description": "Layers.bit(index): bit warstwy o indeksie całkowitym 0..30. Indeksy 0..5 zajmują istniejące stałe. Pierwsza własna warstwa: bit(6)=64."
+        },
+        {
+          "name": "combine",
+          "description": "Layers.combine(...masks): OR masek; pusta lista daje NONE=0. Maski muszą być całkowite, nieujemne i nie większe niż ALL."
+        },
         {
           "name": "DEFAULT",
           "description": null
@@ -1636,6 +1668,14 @@
       "kind": "Constructor",
       "members": [
         {
+          "name": "layer",
+          "description": null
+        },
+        {
+          "name": "order",
+          "description": null
+        },
+        {
           "name": "setProgress",
           "description": null
         },
@@ -1677,6 +1717,14 @@
       "example": "const button=menu.addComponent(new GameLab.Button(160,44));\nbutton.text=\"Start\";button.onClick=()=>this.resume();",
       "kind": "Constructor",
       "members": [
+        {
+          "name": "layer",
+          "description": null
+        },
+        {
+          "name": "order",
+          "description": null
+        },
         {
           "name": "width",
           "description": null
@@ -2040,7 +2088,7 @@
       "category": "Ruch i kolizje",
       "signature": "new PlatformerCharacterController2D()",
       "description": "Ruch poziomy, grawitacja i pojedynczy skok z podłoża. Użyj prostokątnego collidera; gravity=900, jumpSpeed=340, maxFallSpeed=600.",
-      "example": "controller.walk(1);\nif(this.game.input.isKeyPressed(\"Space\"))controller.jump();",
+      "example": "controller.walk(1);\nif(this.game.input.isKeyPressed(GameLab.Keys.SPACE))controller.jump();",
       "kind": "Constructor",
       "members": [
         {
@@ -2114,6 +2162,10 @@
         {
           "name": "isGrounded",
           "description": "isGrounded() → boolean; sprawdza kontakt ze stałą bryłą lub dolną granicą świata."
+        },
+        {
+          "name": "resetVerticalMotion",
+          "description": "resetVerticalMotion(): zeruje prędkość pionową i stan grounded. Po setPosition(checkpointX,checkpointY) wywołaj na kontrolerze platformówki, aby przerwać spadanie."
         }
       ]
     },
@@ -2174,6 +2226,488 @@
           "description": "Callback bindingu wywoływany przez wejście danej sceny."
         }
       ]
+    },
+    {
+      "name": "ObjectQuery",
+      "category": "Scena",
+      "signature": "game.query()",
+      "description": "Łączy filtry AND: named(name), tagged(...tags), with(...types), onLayers(mask), activeOnly(). all() zwraca nową listę według ID, first() obiekt lub null. Zapytanie ocenia bieżący stan przy każdym wykonaniu.",
+      "example": "const units=this.query().tagged(\"unit\",\"selected\").with(GameLab.CharacterController2D).activeOnly().all();",
+      "kind": "Class",
+      "members": [
+        {
+          "name": "anyTag",
+          "description": "anyTag(...tags) dopuszcza dowolny z podanych tagów (OR). tagged nadal wymaga wszystkich tagów (AND). Puste anyTag nie dodaje filtra."
+        },
+        {
+          "name": "withoutTag",
+          "description": "withoutTag(...tags) wyklucza obiekty mające którykolwiek z tagów (NOT). Można łączyć z named, tagged, with i onLayers."
+        },
+        {
+          "name": "named",
+          "description": null
+        },
+        {
+          "name": "tagged",
+          "description": null
+        },
+        {
+          "name": "with",
+          "description": null
+        },
+        {
+          "name": "onLayers",
+          "description": null
+        },
+        {
+          "name": "activeOnly",
+          "description": null
+        },
+        {
+          "name": "all",
+          "description": null
+        },
+        {
+          "name": "first",
+          "description": null
+        }
+      ]
+    },
+    {
+      "name": "NinePatch",
+      "category": "Grafika i UI",
+      "signature": "new NinePatch(width?, height?)",
+      "description": "Panel ekranowy z dziewięciu części atlasu. texture, border (piksele docelowych narożników), layer i order; domyślnie order=-1, więc etykiety są nad panelem. UITransform opcjonalny.",
+      "example": "const panel=this.createObject(\"Panel\").setPosition(320,240);\npanel.addComponent(new GameLab.NinePatch(300,160));",
+      "kind": "Constructor",
+      "members": [
+        {
+          "name": "width",
+          "description": null
+        },
+        {
+          "name": "height",
+          "description": null
+        },
+        {
+          "name": "texture",
+          "description": null
+        },
+        {
+          "name": "border",
+          "description": null
+        },
+        {
+          "name": "space",
+          "description": null
+        },
+        {
+          "name": "layer",
+          "description": null
+        },
+        {
+          "name": "order",
+          "description": null
+        }
+      ]
+    },
+    {
+      "name": "FloatingText",
+      "category": "Grafika i UI",
+      "signature": "new FloatingText(text, seconds?, rise?)",
+      "description": "Tekst unoszony o rise pikseli przez seconds sekund. Działa podczas pauzy i usuwa cały obiekt właściciela po czasie. Domyślnie world; space=\"screen\" tworzy napis HUD. Używaj osobnego obiektu.",
+      "example": "this.createObject(\"XP\").setPosition(200,150).addComponent(new GameLab.FloatingText(\"+10 XP\",.8,40));",
+      "kind": "Constructor",
+      "members": [
+        {
+          "name": "text",
+          "description": "Napis albo funkcja zwracająca aktualny tekst; null oznacza ukrycie napisu."
+        },
+        {
+          "name": "fontSize",
+          "description": null
+        },
+        {
+          "name": "color",
+          "description": null
+        },
+        {
+          "name": "space",
+          "description": null
+        },
+        {
+          "name": "layer",
+          "description": null
+        },
+        {
+          "name": "order",
+          "description": null
+        },
+        {
+          "name": "remainingLifetime",
+          "description": null
+        },
+        {
+          "name": "speedY",
+          "description": null
+        }
+      ]
+    },
+    {
+      "name": "ParticleEmitter2D",
+      "category": "Efekty",
+      "signature": "new ParticleEmitter2D()",
+      "description": "Emiter z pulą do 256 cząstek, bez osobnego GameObject dla każdej. Presety flame() i embers(); rate w cząstkach/s, lifetime w sekundach, kierunek/spread w radianach. stop() wygasza istniejące cząstki, burst(n) działa również po stop. Kolor #RRGGBB.",
+      "example": "const torch=this.createObject(\"Flame\").setPosition(200,300);\ntorch.addComponent(GameLab.ParticleEmitter2D.flame());",
+      "kind": "Constructor",
+      "members": [
+        {
+          "name": "flame",
+          "description": null
+        },
+        {
+          "name": "embers",
+          "description": null
+        },
+        {
+          "name": "setSeed",
+          "description": null
+        },
+        {
+          "name": "stop",
+          "description": "Zeruje zadany ruch. Grawitacja platformera pozostaje aktywna."
+        },
+        {
+          "name": "burst",
+          "description": "burst(n): jednorazowa emisja; pula ma maksymalnie 256 miejsc, nadmiar jest odrzucany. Działa po stop(). Najpierw dodaj emiter do obiektu."
+        },
+        {
+          "name": "getParticleCount",
+          "description": "Liczba żywych cząstek. stop() nie usuwa już wyemitowanych cząstek ani właściciela."
+        },
+        {
+          "name": "rate",
+          "description": null
+        },
+        {
+          "name": "lifetime",
+          "description": null
+        },
+        {
+          "name": "speed",
+          "description": "Prędkość AI w pikselach na sekundę; skończona i nieujemna."
+        },
+        {
+          "name": "direction",
+          "description": null
+        },
+        {
+          "name": "spread",
+          "description": null
+        },
+        {
+          "name": "gravity",
+          "description": "Przyspieszenie platformera w dół, domyślnie 900 px/s²."
+        },
+        {
+          "name": "size",
+          "description": null
+        },
+        {
+          "name": "maxParticles",
+          "description": null
+        },
+        {
+          "name": "emitting",
+          "description": null
+        },
+        {
+          "name": "color",
+          "description": null
+        },
+        {
+          "name": "space",
+          "description": null
+        },
+        {
+          "name": "layer",
+          "description": null
+        },
+        {
+          "name": "order",
+          "description": null
+        }
+      ]
+    },
+    {
+      "name": "Lightning2D",
+      "category": "Efekty",
+      "signature": "new Lightning2D(points, seconds?)",
+      "description": "Łańcuch błyskawicy przez 2–16 punktów świata. Kopiuje punkty; jitter zmienia punkty pośrednie. setPoints aktualizuje geometrię bez resetu czasu. Po wygaśnięciu usuwa komponent, zachowuje właściciela.",
+      "example": "const o=this.createObject(\"Bolt\");\no.addComponent(new GameLab.Lightning2D([{x:100,y:150},{x:260,y:90},{x:420,y:230}],.3));\no.addComponent(new GameLab.DestroyAfter(.35));",
+      "kind": "Constructor",
+      "members": [
+        {
+          "name": "setPoints",
+          "description": "setPoints(points): kopia 2–16 skończonych punktów świata (|x|,|y|<=10000000). Odcinki zerowej długości pomijane. Nie resetuje czasu błyskawicy."
+        },
+        {
+          "name": "getPoints",
+          "description": null
+        },
+        {
+          "name": "duration",
+          "description": "Całkowity czas animacji w sekundach."
+        },
+        {
+          "name": "remaining",
+          "description": null
+        },
+        {
+          "name": "jitter",
+          "description": null
+        },
+        {
+          "name": "thickness",
+          "description": null
+        },
+        {
+          "name": "seed",
+          "description": null
+        },
+        {
+          "name": "color",
+          "description": null
+        },
+        {
+          "name": "space",
+          "description": null
+        },
+        {
+          "name": "layer",
+          "description": null
+        },
+        {
+          "name": "order",
+          "description": null
+        }
+      ]
+    },
+    {
+      "name": "HitSlash2D",
+      "category": "Efekty",
+      "signature": "new HitSlash2D(dx?, dy?, radius?, seconds?)",
+      "description": "Krótki kierunkowy ślad cięcia wokół właściciela. Kierunek (0,0) oznacza prawo; rozmiar w pikselach, czas w sekundach. To tylko grafika, bez obrażeń. Wygaszenie usuwa komponent.",
+      "example": "const o=this.createObject(\"Slash\").setPosition(300,200);\no.addComponent(new GameLab.HitSlash2D(1,0,45,.22));\no.addComponent(new GameLab.DestroyAfter(.3));",
+      "kind": "Constructor",
+      "members": [
+        {
+          "name": "duration",
+          "description": "Całkowity czas animacji w sekundach."
+        },
+        {
+          "name": "remaining",
+          "description": null
+        },
+        {
+          "name": "radius",
+          "description": "Promień kołowego collidera albo dystans obiegania FlankTarget2D, w pikselach świata."
+        },
+        {
+          "name": "arc",
+          "description": null
+        },
+        {
+          "name": "thickness",
+          "description": null
+        },
+        {
+          "name": "color",
+          "description": null
+        },
+        {
+          "name": "space",
+          "description": null
+        },
+        {
+          "name": "layer",
+          "description": null
+        },
+        {
+          "name": "order",
+          "description": null
+        }
+      ]
+    },
+    {
+      "name": "DestroyAfter",
+      "category": "Efekty",
+      "signature": "new DestroyAfter(seconds)",
+      "description": "Po zadanym czasie usuwa cały obiekt właściciela. Dodawaj jawnie do osobnych obiektów efektów/pocisków; nie do gracza. WORLD domyślnie.",
+      "example": "effect.addComponent(new GameLab.DestroyAfter(.5));",
+      "kind": "Constructor",
+      "members": [
+        {
+          "name": "remaining",
+          "description": null
+        },
+        {
+          "name": "updateMode",
+          "description": null
+        }
+      ]
+    },
+    {
+      "name": "EffectRenderer2D",
+      "category": "Efekty",
+      "signature": "class EffectRenderer2D extends ShapeRenderer",
+      "description": "Baza rendererów efektów. Użyj gotowego ParticleEmitter2D, Lightning2D lub HitSlash2D. Silnik wywołuje drawEffect; nie uruchamiaj go ręcznie. Efekty uczestniczą w sortowaniu world/screen, layer i order.",
+      "example": "object.addComponent(GameLab.ParticleEmitter2D.flame());",
+      "kind": "Class",
+      "members": [
+        {
+          "name": "space",
+          "description": null
+        },
+        {
+          "name": "layer",
+          "description": null
+        },
+        {
+          "name": "order",
+          "description": null
+        },
+        {
+          "name": "color",
+          "description": null
+        }
+      ]
+    },
+    {
+      "name": "SplinePath",
+      "category": "Ruch i sekwencje",
+      "signature": "SplinePath.cubic(a,b,c,d)",
+      "description": "Niezmienna ścieżka w świecie: łamana, kwadratowy/sześcienny Bézier albo okrąg. getPoint(t) używa t w [0,1], getPointAtDistance(d) odległości w px. Krzywe mają przybliżoną długość z 256 odcinków.",
+      "example": "const path = GameLab.SplinePath.circle(320,240,100);",
+      "kind": "Class",
+      "members": [
+        {
+          "name": "polyline",
+          "description": null
+        },
+        {
+          "name": "quadratic",
+          "description": null
+        },
+        {
+          "name": "cubic",
+          "description": null
+        },
+        {
+          "name": "circle",
+          "description": null
+        },
+        {
+          "name": "getPoint",
+          "description": null
+        },
+        {
+          "name": "getTangent",
+          "description": null
+        },
+        {
+          "name": "getLength",
+          "description": null
+        },
+        {
+          "name": "getPointAtDistance",
+          "description": null
+        }
+      ]
+    },
+    {
+      "name": "PathFollower",
+      "category": "Ruch i sekwencje",
+      "signature": "new PathFollower(path, speed)",
+      "description": "Komponent prowadzący obiekt po SplinePath z prędkością px/s. mode: once, loop, ping-pong; rotateToPath ustawia obrót. WORLD, więc pauza zatrzymuje ruch. Ustawia transform bez rozwiązywania kolizji.",
+      "example": "object.addComponent(new GameLab.PathFollower(path,120));",
+      "kind": "Class",
+      "members": [
+        {
+          "name": "path",
+          "description": null
+        },
+        {
+          "name": "speed",
+          "description": null
+        },
+        {
+          "name": "mode",
+          "description": null
+        },
+        {
+          "name": "distance",
+          "description": null
+        },
+        {
+          "name": "playing",
+          "description": null
+        },
+        {
+          "name": "rotateToPath",
+          "description": null
+        },
+        {
+          "name": "play",
+          "description": null
+        },
+        {
+          "name": "stop",
+          "description": null
+        },
+        {
+          "name": "restart",
+          "description": null
+        }
+      ]
+    },
+    {
+      "name": "ActionSequence",
+      "category": "Ruch i sekwencje",
+      "signature": "new ActionSequence()",
+      "description": "Jedna sekwencja koordynuje wiele GameObjectów. call(action) uruchamia funkcję, delay(seconds) czeka; play od początku, cancel zatrzymuje przyszłe kroki. onCancel służy do anulowania tweenów i odblokowania sterowania. Max 64 kroki, czas WORLD.",
+      "example": "const seq = object.addComponent(new GameLab.ActionSequence());\nseq.call(() => firstAction()).delay(.2).call(() => secondAction()).play();",
+      "kind": "Class",
+      "members": [
+        {
+          "name": "call",
+          "description": null
+        },
+        {
+          "name": "delay",
+          "description": null
+        },
+        {
+          "name": "play",
+          "description": null
+        },
+        {
+          "name": "cancel",
+          "description": null
+        },
+        {
+          "name": "isRunning",
+          "description": null
+        },
+        {
+          "name": "onComplete",
+          "description": null
+        },
+        {
+          "name": "onCancel",
+          "description": null
+        }
+      ]
     }
   ],
   "query": {
@@ -2188,7 +2722,7 @@
       "x",
       "y"
     ],
-    "tolerance": 0.000001,
+    "tolerance": 1e-06,
     "layerMask": "both colliders must accept the other layer",
     "onContactEnter": "once per contact; reentry after separation"
   },

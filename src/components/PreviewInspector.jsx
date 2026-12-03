@@ -12,6 +12,8 @@ export default function PreviewInspector({ previewDocument, previewKey, onMessag
   useEffect(() => { if (!gameMode) setFullscreen(false); }, [gameMode]);
   useEffect(() => {
     if (!fullscreen) return undefined;
+    const host = panelRef.current?.parentElement;
+    host?.classList.add('game-preview-host--fullscreen');
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     fullscreenButton.current?.focus();
@@ -26,7 +28,7 @@ export default function PreviewInspector({ previewDocument, previewKey, onMessag
       }
     };
     document.addEventListener('keydown', onKey);
-    return () => { document.body.style.overflow = previousOverflow; document.removeEventListener('keydown', onKey); fullscreenButton.current?.focus(); };
+    return () => { host?.classList.remove('game-preview-host--fullscreen'); document.body.style.overflow = previousOverflow; document.removeEventListener('keydown', onKey); fullscreenButton.current?.focus(); };
   }, [fullscreen]);
 
   useEffect(() => {

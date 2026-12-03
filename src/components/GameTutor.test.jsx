@@ -145,3 +145,25 @@ it('sends refreshed editor files on the next question with edits still disabled'
  expect(sendMessage.mock.calls[1][0].project.files[path]).toBe('// najnowsza treść z edytora');
  expect(sendMessage.mock.calls[1][0].allowEdits).toBe(false);
 });
+
+it('keeps separate tool bubbles in order after the final answer and out of model history',async()=>{
+ const sendMessage=vi.fn(async(payload,{onEvent})=>{
+  if(sendMessage.mock.calls.length===1){
+   onEvent({type:'tool_call',id:'s1',name:'search_java_docs',status:'running',input:{query:'Camera2D'}});
+   onEvent({type:'tool_call',id:'s1',name:'search_java_docs',status:'completed',output:{matches:2}});
+   onEvent({type:'tool_call',id:'s2',name:'search_java_docs',status:'completed',input:{query:'Layers'},output:{matches:1}});
+  }
+  return {message:'Gotowa odpowiedź.',proposals:[]};
+ });
+ render(<GameTutor project={project} projectRevision={0} onApply={()=>{}} loadConfig={loadConfig} sendMessage={sendMessage}/>);
+ fireEvent.click(screen.getByRole('button',{name:'Pomoc AI'}));await screen.findByText('GPT-6 Luna');
+ fireEvent.change(screen.getByLabelText('Twoje pytanie'),{target:{value:'szukaj'}});fireEvent.click(screen.getByRole('button',{name:'Wyślij pytanie'}));
+ await screen.findByText('Gotowa odpowiedź.');
+ expect(document.querySelectorAll('[data-role="tool"]')).toHaveLength(2);
+ expect(document.querySelectorAll('[data-role="tool"]')[0]).toHaveTextContent('Camera2D');
+ expect(document.querySelectorAll('[data-role="tool"]')[1]).toHaveTextContent('Layers');
+ fireEvent.change(screen.getByLabelText('Twoje pytanie'),{target:{value:'dalej'}});fireEvent.click(screen.getByRole('button',{name:'Wyślij pytanie'}));
+ await waitFor(()=>expect(sendMessage).toHaveBeenCalledTimes(2));
+ expect(sendMessage.mock.calls[1][0].messages.every(m=>!m.toolCalls&&['user','assistant'].includes(m.role))).toBe(true);
+ expect(document.querySelectorAll('[data-role="tool"]')).toHaveLength(2);
+});

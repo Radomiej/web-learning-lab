@@ -63,3 +63,24 @@ Oba podglądy otaczają canvas konsolą: pasek statystyk (FPS, śr. ms z 3 s, ma
 | Select | `ACTION_SELECT` | `Shift` |
 
 Przycisk akcji emituje **oba kody naraz**: `isKeyDown("ACTION_A")` i `isKeyDown("Space")` są równocześnie prawdziwe. Dzięki temu starsze gry na `Space`/`z` działają bez zmian, a nowy kod może używać semantycznych `ACTION_*` (które nie kolidują z WASD). Fizyczna klawiatura podświetla odpowiadający przycisk, a pasek statystyk pokazuje etykiety konsoli (`A`, `START`, `↑` …).
+
+
+## Mysz w świecie
+
+`game.getPointerWorldPosition()` daje kopię pozycji myszy przeliczoną przez aktualną aktywną kamerę. Bez kamery screen=world. Zwraca null przed pierwszym zdarzeniem pointer. Używaj do celowania, rozkazów RTS i wybierania obiektów; UI nadal używa `input.getPointerPosition()`.
+
+```java
+Vector2 point=getGame().getPointerWorldPosition();
+if(point!=null && getGame().input.isMousePressed(InputManager.MOUSE_RIGHT)) {
+    GameObject unit=getGame().physics.findNearest(point.x,point.y,25,Layers.bit(7));
+}
+```
+
+```js
+const point=this.game.getPointerWorldPosition();
+if(point && this.game.input.isMousePressed(GameLab.InputManager.MOUSE_RIGHT)) {
+  const unit=this.game.physics.findNearest(point.x,point.y,25,GameLab.Layers.bit(7));
+}
+```
+
+PPM na canvas nie otwiera menu przeglądarki. Pointer capture odbiera puszczenie poza canvas; blur i pointercancel czyszczą wciśnięte wejście. Tab/Shift+Tab obsługują przyciski gry, Enter/Spacja aktywują wybór. Shift+Escape oddaje fokus stronie. Przy ruchu kliknij najpierw canvas.

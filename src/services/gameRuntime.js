@@ -1,3 +1,6 @@
+import {createSequences} from '../../shared/lab-game-v2/sequences.js';
+import {createEffects} from '../../shared/lab-game-v2/effects.js';
+import {createPaths} from '../../shared/lab-game-v2/paths.js';
 import { Assets, assetManifest } from '../../shared/lab-game-v2/assets/Assets.js';
 import { SpatialHash } from '../../shared/lab-game-v2/spatialHash.js';
 import { createPhysics } from '../../shared/lab-game-v2/physics.js';
@@ -7,7 +10,7 @@ import { createLabAudio } from '../../shared/lab-game-v2/audio.js';
 import { createFrameStats } from '../../shared/lab-game-v2/stats.js';
 import { Keys as defaultKeys } from '../../shared/lab-game-v2/keys.js';
 // Dependencies are passed explicitly when serialized into the iframe.
-export function createGameLab(environment = {}, shared = { Assets, assetManifest, SpatialHash, createPhysics, createRenderer, createAddons, createLabAudio, createFrameStats, Keys: defaultKeys }) {
+export function createGameLab(environment = {}, shared = { Assets, assetManifest, SpatialHash, createPhysics, createRenderer, createAddons, createEffects, createPaths, createLabAudio, createFrameStats, Keys: defaultKeys }) {
   const { Assets, assetManifest, SpatialHash, createPhysics, createRenderer, createAddons, Keys = defaultKeys } = shared;
   const audioKit = (shared.createLabAudio ?? createLabAudio)();
   const frameStatsFactory = shared.createFrameStats ?? createFrameStats;
@@ -91,6 +94,14 @@ export function createGameLab(environment = {}, shared = { Assets, assetManifest
       if (text !== null && text !== undefined) this.game.canvas.drawText(text, center.x-view.x, center.y-view.y, this.fontSize, this.color, this.align, this.baseline);
     }
   }
+  class FloatingText extends TextRenderer {
+    constructor(text, seconds=.8, rise=40) { super(text,20,'#ffd166');if(!Number.isFinite(seconds)||seconds<=0||!Number.isFinite(rise))throw new Error('Niepoprawny czas lub dystans napisu');this.order=100;this.remainingLifetime=seconds;this.speedY=-rise/seconds;this.updateMode='UI'; }
+    onUpdate(delta) { const dt=Math.min(delta,this.remainingLifetime);this.transform.y+=this.speedY*dt;this.remainingLifetime=Math.max(0,this.remainingLifetime-delta);if(this.remainingLifetime===0)this.gameObject.destroy(); }
+  }
+  class NinePatch extends Component {
+    constructor(width=240,height=120) { super();this.width=width;this.height=height;this.texture=Assets.UI_PANEL_BLUE;this.border=12;this.space='screen';this.layer=0;this.order=-1;this.updateMode='UI'; }
+    onDrawUI() { const r=uiRect(this);this.game.canvas.drawNinePatch(this.texture,r.x,r.y,r.width,r.height,this.border); }
+  }
   class ControlsHint extends TextRenderer {
     constructor(text = 'Kliknij planszę, aby sterować.') { super(text); }
     onDrawUI() {
@@ -113,14 +124,14 @@ export function createGameLab(environment = {}, shared = { Assets, assetManifest
   }
   function uiRect(component) { const ui = component.getComponent(UITransform); if (ui?.enabled) { const b = ui.getBounds(); return { x: (b.left+b.right)/2, y: (b.top+b.bottom)/2, width: b.right-b.left, height: b.bottom-b.top }; } return { x: component.transform.x, y: component.transform.y, width: component.width, height: component.height }; }
   class ProgressBar extends Component {
-    constructor(width = 200, height = 20) { super(); this.updateMode = 'UI'; this.width = width; this.height = height; this.progress = 0; this.frame = Assets.UI_BAR_HEALTH_FRAME; this.track = Assets.UI_BAR_HEALTH_TRACK; this.fill = Assets.UI_BAR_HEALTH_FILL; }
+    constructor(width = 200, height = 20) { super(); this.updateMode = 'UI'; this.space='screen';this.layer=0;this.order=0;this.width = width; this.height = height; this.progress = 0; this.frame = Assets.UI_BAR_HEALTH_FRAME; this.track = Assets.UI_BAR_HEALTH_TRACK; this.fill = Assets.UI_BAR_HEALTH_FILL; }
     setProgress(percent) { finite(percent, 'Postęp'); this.progress = Math.max(0, Math.min(100, percent)); }
     getProgress() { return this.progress; }
     setValue(value, max) { finite(value, 'Wartość'); finite(max, 'Maksimum'); this.setProgress(max <= 0 ? 0 : value / max * 100); }
     onDrawUI() { const r = uiRect(this); this.game.canvas.drawProgressBar(r.x, r.y, r.width, r.height, this.progress, this.frame, this.track, this.fill); }
   }
   class Button extends Component {
-    constructor(width = 160, height = 44) { super(); this.updateMode = 'UI'; this.width = width; this.height = height; this.texture = Assets.UI_BUTTON_BLUE; this.border = 8; this.text = ''; this.onClick = null; this.focused = false; }
+    constructor(width = 160, height = 44) { super(); this.updateMode = 'UI';this.space='screen';this.layer=0;this.order=0; this.width = width; this.height = height; this.texture = Assets.UI_BUTTON_BLUE; this.border = 8; this.text = ''; this.onClick = null; this.focused = false; }
     activate() { if (this.enabled && this.gameObject.active && !this.gameObject.destroyed) this.onClick?.(); }
     focus() { if(!this.created||!this.enabled||!this.gameObject?.active||this.gameObject.destroyed||this.destroyed)return false;for(const o of this.game.getObjects())for(const b of o.getComponents(Button))if(b!==this)b.blur();this.focused=true;return true; }
     blur() { this.focused=false;this.pointerArmed=false;this.keyArmed=null; }
@@ -135,7 +146,7 @@ export function createGameLab(environment = {}, shared = { Assets, assetManifest
         if(this.keyArmed===key&&input.isKeyReleased(key)){this.keyArmed=null;if(this.isFocused()){input.consumeKey(key);this.activate();}}
       }
     }
-    onDrawUI() { const r=uiRect(this); this.game.canvas.drawNinePatch(this.texture,r.x,r.y,r.width,r.height,this.border); this.game.canvas.drawText(this.text,r.x,r.y,16,'#ffffff'); }
+    onDrawUI() { const r=uiRect(this); if(this.isFocused())this.game.canvas.drawRect(r.x,r.y,r.width+4,r.height+4,'#ffd166'); this.game.canvas.drawNinePatch(this.texture,r.x,r.y,r.width,r.height,this.border); this.game.canvas.drawText(this.text,r.x,r.y,16,'#ffffff'); }
   }
   class Camera2D extends Component {
     constructor() { super(); this.offsetX = 0; this.offsetY = 0; this.followX = true; this.followY = true; this.target = null; this.shakeStrength = 0; this.shakeRemaining = 0; this.shakeElapsed = 0; }
@@ -282,7 +293,25 @@ export function createGameLab(environment = {}, shared = { Assets, assetManifest
     static rotation(object, radians, seconds) { return this.start(object, 'rotation', radians, seconds); }
     static shake(object, strength, seconds) { return this.start(object, 'shake', strength, seconds); }
   }
-  const Layers = Object.freeze({ DEFAULT: 1, ENEMY: 2, PLAYER: 4, PROJECTILE: 8, PICKUP: 16, WALL: 32, ALL: 0x7fffffff });
+  const Layers = Object.freeze({ NONE: 0, DEFAULT: 1, ENEMY: 2, PLAYER: 4, PROJECTILE: 8, PICKUP: 16, WALL: 32, ALL: 0x7fffffff,
+    bit(index) { if (!Number.isInteger(index) || index < 0 || index > 30) throw new Error('Indeks warstwy musi być liczbą całkowitą 0–30'); return 1 << index; },
+    combine(...masks) { let result = 0; for (const mask of masks) { if (!Number.isInteger(mask) || mask < 0 || mask > 0x7fffffff) throw new Error('Maska musi być liczbą całkowitą 0–2147483647'); result |= mask; } return result; },
+  });
+  class ObjectQuery {
+    constructor(game) { this.game=game;this.tags=[];this.anyTags=[];this.excludedTags=[];this.types=[];this.name=null;this.layers=null;this.onlyActive=false; }
+    named(name) { if(typeof name!=='string')throw new Error('Nazwa musi być tekstem');this.name=name;return this; }
+    tagged(...tags) { if(tags.some(tag=>typeof tag!=='string'||!tag.trim()))throw new Error('Tag musi być niepustym tekstem');this.tags.push(...tags);return this; }
+    anyTag(...tags) { if(tags.some(tag=>typeof tag!=='string'||!tag.trim()))throw new Error('Tag musi być niepusty');this.anyTags.push(...tags);return this; }
+    withoutTag(...tags) { if(tags.some(tag=>typeof tag!=='string'||!tag.trim()))throw new Error('Tag musi być niepusty');this.excludedTags.push(...tags);return this; }
+    with(...types) { if(types.some(type=>typeof type!=='function'||(type!==Component&&!(type.prototype instanceof Component))))throw new Error('Oczekiwano klas komponentów');this.types.push(...types);return this; }
+    onLayers(mask) { this.layers=Layers.combine(mask);return this; }
+    activeOnly() { this.onlyActive=true;return this; }
+    all() {
+      const candidates=this.types.length?this.game.getObjectsWith(...this.types):this.tags.length?this.game.getObjectsWithTag(this.tags[0]):this.game.getObjects();
+      return candidates.filter(o=>!o.destroyed&&(!this.onlyActive||o.active)&&(this.name===null||o.name===this.name)&&this.tags.every(tag=>o.hasTag(tag))&&(!this.anyTags.length||this.anyTags.some(tag=>o.hasTag(tag)))&&!this.excludedTags.some(tag=>o.hasTag(tag))&&(this.layers===null||((o.getComponent(Collider2D)?.layer??0)&this.layers)!==0)).sort((a,b)=>a.id-b.id);
+    }
+    first() { return this.all()[0]??null; }
+  }
   class Collider2D extends Component {
     onContactEnter(type,callback) { if(typeof type!=='function'||(type!==Component&&!(type.prototype instanceof Component))||typeof callback!=='function')throw new Error('Oczekiwano typu komponentu i funkcji');if(!this.contactListeners)this.contactListeners=new Set();const listener={type,callback};this.contactListeners.add(listener);return ()=>this.contactListeners.delete(listener); }
     fireContactEnter(other) { for(const listener of [...(this.contactListeners||[])]){if(this.destroyed||this.gameObject.destroyed||other.destroyed)break;if(other.hasComponent(listener.type))listener.callback(other);} }
@@ -358,7 +387,7 @@ export function createGameLab(environment = {}, shared = { Assets, assetManifest
       for(const tag of this.getTags())this.removeTag(tag);this.listeners.clear();
     }
   }
-  const componentNames = new Map([
+  const componentNames = new Map([[NinePatch,'NinePatch'],[FloatingText,'FloatingText'],
     [ShapeRenderer, 'ShapeRenderer'], [Sprite, 'Sprite'], [SpriteAnimator, 'SpriteAnimator'], [TextRenderer, 'TextRenderer'], [ControlsHint, 'ControlsHint'], [Camera2D, 'Camera2D'], [TileMap, 'TileMap'], [Collider2D, 'Collider2D'],
     [CharacterController2D, 'CharacterController2D'],
   ]);
@@ -422,6 +451,10 @@ export function createGameLab(environment = {}, shared = { Assets, assetManifest
       [x, y, width, height, rotation, scale.x, scale.y].forEach(v => finite(v, 'Rysowanie'));
       const command={ op: 'rect', x, y, screenX: x - this.view.x, screenY: y - this.view.y, width, height, color,rotation,scaleX:scale.x,scaleY:scale.y };this.commands.push(command);
       renderer.draw(this.context,{...command,x:command.screenX,y:command.screenY});
+    }
+    drawLine(x1,y1,x2,y2,color='#ffffff',width=2) {
+      [x1,y1,x2,y2,width].forEach(v=>finite(v,'Odcinek'));if(width<=0)throw new Error('Grubość musi być dodatnia');
+      const dx=x2-x1,dy=y2-y1,length=Math.hypot(dx,dy);if(length>1e-9)this.drawRect((x1+x2)/2,(y1+y2)/2,length,width,color,Math.atan2(dy,dx));
     }
     drawCircle(x, y, radius, color = '#76b9f2', rotation = 0, scale = { x: 1, y: 1 }) {
       [x, y, radius, rotation, scale.x, scale.y].forEach(v => finite(v, 'Rysowanie'));
@@ -496,6 +529,14 @@ export function createGameLab(environment = {}, shared = { Assets, assetManifest
       return [...sets[0]].filter(o=>!o.destroyed&&sets.every(set=>set.has(o))).sort((a,b)=>a.id-b.id);
     }
     getObjectsWithTag(tag) { return [...(this.tagIndex.get(tag)||[])].filter(o=>!o.destroyed).sort((a,b)=>a.id-b.id); }
+    query() { return new ObjectQuery(this); }
+    findAll(name) { return this.query().named(name).all(); }
+    getObjectsInLayer(mask) { return this.query().onLayers(mask).all(); }
+    getPointerWorldPosition() {
+      const p=this.input.getPointerPosition();if(!p)return null;
+      const camera=this.objects.filter(o=>o.active&&!o.destroyed).flatMap(o=>o.getComponents(Camera2D)).find(c=>c.enabled&&c.created);
+      const view=camera?camera.getView():{x:0,y:0};return new Vector2(p.x+view.x,p.y+view.y);
+    }
     getViewportWidth() { return this.canvas?.width ?? 640; }
     getViewportHeight() { return this.canvas?.height ?? 480; }
     setWorldBounds(x, y, width, height) { [x, y, width, height].forEach(v => finite(v, 'Granice świata')); if (width <= 0 || height <= 0) throw new Error('Niepoprawne granice'); this.worldBounds = { x, y, width, height }; }
@@ -540,13 +581,14 @@ export function createGameLab(environment = {}, shared = { Assets, assetManifest
       for (const tileMap of tiles) this.canvas.drawTileMap(tileMap);
       const space = component => component.getComponent(UITransform)?.enabled || component.space === 'screen' ? 1 : 0;
       const renderers = this.objects.filter(o => o.active && !o.destroyed).flatMap(o => o.components)
-        .filter(c => (c instanceof ShapeRenderer || c instanceof TextRenderer) && c.enabled && c.created && !c.destroyed)
+        .filter(c => (c instanceof ShapeRenderer || c instanceof TextRenderer || c instanceof NinePatch || c instanceof Button || c instanceof ProgressBar) && c.enabled && c.created && !c.destroyed)
         .sort((a, b) => space(a) - space(b) || a.layer - b.layer || a.order - b.order);
       for (const component of renderers) {
         this.canvas.view = space(component) ? { x: 0, y: 0 } : this.cameraView;
         const transform = component.transform, ui = component.getComponent(UITransform);
         const position = ui?.enabled ? ui.getCenter() : transform;
-        if (component instanceof TextRenderer) component.onDrawUI();
+        if (component instanceof TextRenderer || component instanceof NinePatch || component instanceof Button || component instanceof ProgressBar) component.onDrawUI();
+        else if (component instanceof effects.EffectRenderer2D) component.drawEffect(this.canvas,position.x+transform.visualOffset.x,position.y+transform.visualOffset.y);
         else if (component instanceof Sprite) this.canvas.drawSprite(component, { x: position.x, y: position.y, rotation: transform.rotation, scale: transform.scale, visualOffset: transform.visualOffset });
         else if (component.shape === 'circle') this.canvas.drawCircle(position.x + transform.visualOffset.x, position.y + transform.visualOffset.y, component.radius, component.color, transform.rotation, transform.scale);
         else this.canvas.drawRect(position.x + transform.visualOffset.x, position.y + transform.visualOffset.y, component.width, component.height, component.color, transform.rotation, transform.scale);
@@ -554,7 +596,7 @@ export function createGameLab(environment = {}, shared = { Assets, assetManifest
       this.canvas.view = { x: 0, y: 0 };
       this.onDrawUI();
       for (const object of this.objects) if (object.active && !object.destroyed) {
-        for (const component of object.components) if (!(component instanceof TextRenderer) && component.enabled && component.created && !component.destroyed) component.onDrawUI();
+        for (const component of object.components) if (!(component instanceof TextRenderer || component instanceof NinePatch || component instanceof Button || component instanceof ProgressBar) && component.enabled && component.created && !component.destroyed) component.onDrawUI();
       }
       if (this.debugColliders) this.drawColliderDebug();
     }
@@ -592,12 +634,15 @@ export function createGameLab(environment = {}, shared = { Assets, assetManifest
         const snapshot = [...this.objects];
         for(const o of snapshot)for(const b of o.getComponents(Button))if(!b.enabled||!o.active||o.destroyed||b.destroyed)b.blur();
         this.navigateUI();
+        const buttons=snapshot.filter(o=>o.active&&!o.destroyed).flatMap(o=>o.getComponents(Button)).filter(b=>b.enabled&&b.created);
+        buttons.sort((a,b)=>b.layer-a.layer||b.order-a.order||b.gameObject.id-a.gameObject.id||b.gameObject.components.indexOf(b)-a.gameObject.components.indexOf(a));
+        for(const b of buttons)if(b.enabled&&b.gameObject.active&&!b.gameObject.destroyed&&!b.destroyed)b.onUpdate(delta);
         for (const mode of ['UI', 'WORLD']) {
           if(mode==='WORLD'){this.time.deltaTime=this.paused?0:delta;this.time.elapsed+=this.time.deltaTime;}
           if (mode === 'WORLD' && this.paused) continue;
           if (mode === 'WORLD') this.onUpdate(delta);
           for (const o of snapshot) if (o.active && !o.destroyed) for (const c of o.getComponents()) {
-            if (c.enabled && c.created && !c.destroyed && !o.destroyed && c.updateMode === mode) c.onUpdate(delta);
+            if (!(c instanceof Button) && c.enabled && c.created && !c.destroyed && !o.destroyed && c.updateMode === mode) c.onUpdate(delta);
           }
         }
         if (!this.paused) this.physics.step(delta);
@@ -828,10 +873,12 @@ export function createGameLab(environment = {}, shared = { Assets, assetManifest
     applyDebugFlags();
     game.audio.bindGestures(consoleHandle.root);
     const resize = () => game.canvas.resize(640, 480, win.devicePixelRatio || 1);
-    const down = event => { if ([Keys.LEFT, Keys.RIGHT, Keys.UP, Keys.DOWN, ' '].includes(event.key)) event.preventDefault(); game.input.setKey(event.key, true); };
+    const down = event => { if(event.key===Keys.ESCAPE&&event.shiftKey){element.blur();return;} if ([Keys.TAB, Keys.LEFT, Keys.RIGHT, Keys.UP, Keys.DOWN, ' '].includes(event.key)) event.preventDefault(); game.input.setKey(event.key, true); };
     const up = event => game.input.setKey(event.key, false);
     const blur = () => game.input.clear();
     const focus = () => element.focus();
+    const contextMenu = event => event.preventDefault();
+    element.addEventListener('contextmenu',contextMenu);
     const pointer = event => { const rect = element.getBoundingClientRect(); const p = game.canvas.toLogical(event.clientX-rect.left, event.clientY-rect.top); game.input.setPointer(p.x, p.y); };
     const pointerDown = event => { pointer(event); game.input.setMouseButton(event.button, true); element.setPointerCapture?.(event.pointerId); };
     const pointerUp = event => { pointer(event); game.input.setMouseButton(event.button, false); };
@@ -840,6 +887,7 @@ export function createGameLab(environment = {}, shared = { Assets, assetManifest
     win.addEventListener('blur', blur); win.addEventListener('resize', resize);
     const observer = win.ResizeObserver ? new win.ResizeObserver(resize) : null; observer?.observe(element);
     cleanup = () => {
+      element.removeEventListener('contextmenu',contextMenu);
       element.removeEventListener('pointermove', pointer); element.removeEventListener('pointerdown', pointerDown); element.removeEventListener('pointerup', pointerUp); element.removeEventListener('pointercancel', blur);
       observer?.disconnect(); element.removeEventListener('pointerdown', focus); element.removeEventListener('keydown', down); element.removeEventListener('keyup', up); element.removeEventListener('blur', blur);
       win.removeEventListener('blur', blur); win.removeEventListener('resize', resize);
@@ -894,11 +942,17 @@ export function createGameLab(environment = {}, shared = { Assets, assetManifest
     get width() { return screenGame ? screenGame.getViewportWidth() : 640; },
     get height() { return screenGame ? screenGame.getViewportHeight() : 480; },
   });
+  const effects=(shared.createEffects ?? createEffects)({Component,ShapeRenderer});
+  for(const [name,type] of Object.entries(effects))componentNames.set(type,name);
+  const paths=(shared.createPaths ?? createPaths)({Component,Vector2});
+  const sequences=(shared.createSequences ?? createSequences)({Component});
+  for(const [name,type] of Object.entries(sequences))componentNames.set(type,name);
+  for(const [name,type] of Object.entries(paths))componentNames.set(type,name);
   const addons=createAddons({Component,GameObject,Vector2,CharacterController2D,Sprite,Collider2D,CircleCollider2D});
   for(const [name,type] of Object.entries(addons))componentNames.set(type,name);
-  return { ...addons, Assets, Keys, UIAnchor, UITransform, Vector2, Random, ProgressBar, Button, Game, GameObject, Component, Transform, InputManager: Input, Input, Canvas, ShapeRenderer, Sprite, SpriteAnimator, TextRenderer, ControlsHint, Camera2D, Screen, TileMap, Tween, Tweens, Collider2D, CircleCollider2D, Projectile2D, Layers, CharacterController2D, Song: audioKit.Song, Sequencer: audioKit.Sequencer, run, dispose, snapshot, evaluateScenario, assetsReady, get current() { return current; } };
+  return { ...addons, ...effects, ...paths, ...sequences, ObjectQuery, NinePatch, FloatingText, Assets, Keys, UIAnchor, UITransform, Vector2, Random, ProgressBar, Button, Game, GameObject, Component, Transform, InputManager: Input, Input, Canvas, ShapeRenderer, Sprite, SpriteAnimator, TextRenderer, ControlsHint, Camera2D, Screen, TileMap, Tween, Tweens, Collider2D, CircleCollider2D, Projectile2D, Layers, CharacterController2D, Song: audioKit.Song, Sequencer: audioKit.Sequencer, run, dispose, snapshot, evaluateScenario, assetsReady, get current() { return current; } };
 }
 
 export function getGameRuntimeScript() {
-  return `window.GameLab = (${createGameLab.toString()})({}, {Assets:Object.freeze(${JSON.stringify(Assets)}),assetManifest:${JSON.stringify(assetManifest)},SpatialHash:(${SpatialHash.toString()}),createPhysics:(${createPhysics.toString()}),createRenderer:(${createRenderer.toString()}),createAddons:(${createAddons.toString()}),createLabAudio:(${createLabAudio.toString()}),createFrameStats:(${createFrameStats.toString()}),Keys:Object.freeze(${JSON.stringify(defaultKeys)})});`;
+  return `window.GameLab = (${createGameLab.toString()})({}, {Assets:Object.freeze(${JSON.stringify(Assets)}),assetManifest:${JSON.stringify(assetManifest)},SpatialHash:(${SpatialHash.toString()}),createPhysics:(${createPhysics.toString()}),createRenderer:(${createRenderer.toString()}),createAddons:(${createAddons.toString()}),createEffects:(${createEffects.toString()}),createSequences:(${createSequences.toString()}),createPaths:(${createPaths.toString()}),createLabAudio:(${createLabAudio.toString()}),createFrameStats:(${createFrameStats.toString()}),Keys:Object.freeze(${JSON.stringify(defaultKeys)})});`;
 }

@@ -1,0 +1,19 @@
+import {createGameLab} from './gameRuntime.js';
+function boot(){vi.spyOn(HTMLCanvasElement.prototype,'getContext').mockImplementation(()=>new Proxy({}, {get:()=>()=>{}}));const lab=createGameLab({window,document,requestAnimationFrame:()=>1,cancelAnimationFrame(){},skipAssetLoading:true});class Scene extends lab.Game{}lab.run(Scene,{canvas:document.createElement('canvas')});return lab;}
+afterEach(()=>vi.restoreAllMocks());
+test('drawLine uses the existing rect protocol with exact endpoints and validates width',()=>{
+ const lab=boot();try{const g=lab.current;g.canvas.drawLine(100,150,160,230,'#ffffff',3);const c=g.canvas.commands.at(-1);expect(c.op).toBe('rect');expect(c.x).toBe(130);expect(c.y).toBe(190);expect(c.width).toBeCloseTo(100);expect(c.height).toBe(3);const length=g.canvas.commands.length;g.canvas.drawLine(1,1,1,1);expect(g.canvas.commands).toHaveLength(length);expect(()=>g.canvas.drawLine(0,0,1,1,'#fff',-1)).toThrow();}finally{lab.dispose();}
+});
+test('emission and motion agree at 30 and 60 steps and respect a moved camera',()=>{
+ const simulate=steps=>{const lab=boot();try{const g=lab.current,e=g.createObject('Emitter').setPosition(200,300).addComponent(new lab.ParticleEmitter2D());e.lifetime=5;e.rate=30;e.setSeed(42);g.createObject('Camera').setPosition(820,540).addComponent(new lab.Camera2D());for(let n=0;n<steps;n++)g.step(1/steps);return {count:e.getParticleCount(),circles:lab.snapshot().commands.filter(c=>c.op==='circle')};}finally{lab.dispose();}};
+ const a=simulate(30),b=simulate(60);expect(a.count).toBe(30);expect(b.count).toBe(30);for(let n=0;n<a.circles.length;n++){expect(a.circles[n].x).toBeCloseTo(b.circles[n].x,5);expect(a.circles[n].y).toBeCloseTo(b.circles[n].y,5);expect(a.circles[n].screenX).toBeCloseTo(a.circles[n].x-500,5);}
+});
+test('particle emission is bounded, deterministic and detached from moving source',()=>{
+ const lab=boot();try{const g=lab.current,o=g.createObject('Torch').setPosition(100,150),e=o.addComponent(lab.ParticleEmitter2D.embers());g.step(0);e.rate=0;e.speed=0;e.gravity=0;e.burst(3);expect(e.getParticleCount()).toBe(3);o.setPosition(300,250);g.step(.01);expect(lab.snapshot().commands.filter(c=>c.op==='circle').every(c=>c.x<150)).toBe(true);e.burst(9999);expect(e.getParticleCount()).toBeLessThanOrEqual(256);e.stop();for(let n=0;n<30;n++)g.step(.1);expect(e.getParticleCount()).toBe(0);expect(o.destroyed).toBe(false);expect(()=>e.burst(-1)).toThrow();}finally{lab.dispose();}
+});
+test('chain lightning copies points, preserves endpoints and expires without deleting its owner',()=>{
+ const lab=boot();try{const g=lab.current,p=[new lab.Vector2(100,150),new lab.Vector2(260,90),new lab.Vector2(420,230)],o=g.createObject('Lightning'),e=o.addComponent(new lab.Lightning2D(p,.25));p[0].x=999;g.step(.01);const lines=lab.snapshot().commands.filter(c=>c.op==='rect');expect(lines.length).toBeGreaterThan(10);expect(lines.every(c=>Number.isFinite(c.rotation)&&c.width>0)).toBe(true);expect(e.getPoints()[0].x).toBe(100);for(let n=0;n<4;n++)g.step(.1);expect(o.getComponent(lab.Lightning2D)).toBe(null);expect(o.destroyed).toBe(false);expect(()=>new lab.Lightning2D([{x:0,y:0}],.1)).toThrow();}finally{lab.dispose();}
+});
+test('slash follows owner, uses WORLD time, and explicit DestroyAfter cleans the dedicated object',()=>{
+ const lab=boot();try{const g=lab.current,o=g.createObject('Slash').setPosition(100,150);o.addComponent(new lab.HitSlash2D(0,0,45,.3));g.step(.05);expect(lab.snapshot().commands.some(c=>c.op==='rect')).toBe(true);g.pause();for(let n=0;n<10;n++)g.step(.1);expect(o.getComponent(lab.HitSlash2D)).toBeTruthy();g.resume();for(let n=0;n<4;n++)g.step(.1);expect(o.getComponent(lab.HitSlash2D)).toBe(null);expect(o.destroyed).toBe(false);const cleanup=g.createObject('Dedicated');cleanup.addComponent(new lab.DestroyAfter(.1));g.step(.1);expect(cleanup.destroyed).toBe(true);}finally{lab.dispose();}
+});

@@ -78,3 +78,39 @@ niezerowego kierunku przekazanego do `move`. Początkowo jest to `(1,0)`.
 Wywołanie `move(0,0,speed)` zatrzymuje ruch i zachowuje kierunek patrzenia.
 Zmiana otrzymanej kopii nie zmienia stanu kontrolera. Broń może użyć tego kierunku
 do strzału po zatrzymaniu postaci. Kierunek jest zamierzony, także przy blokującej ścianie.
+
+
+## Szukanie obiektów: nazwy, tagi, komponenty i warstwy
+
+`find(name)` zwraca pierwszy nieusunięty obiekt o dokładnej nazwie albo null. `findAll(name)` zwraca wszystkie o tej nazwie. Nazwy nie muszą być unikalne. `getObjectsInLayer(mask)` wybiera obiekty z colliderem na dowolnej warstwie maski.
+
+Łącz filtry przez `query()`:
+
+```java
+for(GameObject unit:query().tagged("unit","selected")
+        .with(CharacterController2D.class).activeOnly().all()) {
+    unit.requireComponent(CharacterController2D.class).move(1,0,80);
+}
+```
+
+```js
+const units=this.query().tagged("unit","selected")
+  .with(GameLab.CharacterController2D).activeOnly().all();
+```
+
+`named(name)`, `tagged(tags...)`, `with(types...)`, `onLayers(mask)` łączą się przez AND. Wszystkie podane tagi i komponenty muszą pasować; maska warstw to OR. `all()` daje świeżą kopię uporządkowaną według ID, a `first()` obiekt lub null. Zachowane zapytanie ponownie sprawdza aktualny stan po zmianie nazwy, tagu, warstwy lub komponentów. Domyślnie obejmuje także inactive i wyłączone komponenty; `activeOnly()` filtruje aktywność obiektu. Do aktywnej fizyki w obszarze użyj `physics.queryRadius`.
+
+`Layers.bit(6)` daje pierwszą własną warstwę (64). Indeksy 0..5 zajmują istniejące stałe, dopuszczalne są 0..30. `Layers.combine(PLAYER,WALL)` składa maskę OR. Pusta lista daje `NONE=0`. Kontakt wymaga wzajemnego dopuszczenia obu mask. Tagi nie zmieniają fizyki; `Sprite.layer` określa rysowanie, a `Collider2D.layer` filtrowanie kontaktów.
+
+Platformówka przy `isGrounded()` sprawdza obie maski. Po `setPosition(checkpointX,checkpointY)` wywołaj `resetVerticalMotion()` na PlatformerCharacterController2D, aby przerwać spadanie.
+
+UI: [panele nine-patch, przyciski, etykiety, paski i FloatingText ze screenami](UI.md).
+
+
+## Efekty oraz OR/NOT w zapytaniach
+
+[ParticleEmitter2D, płomień i żar, Lightning2D, HitSlash2D i DestroyAfter — kod i screen](EFFECTS.md).
+
+`query().tagged("unit").anyTag("blue","red").withoutTag("dead").all()` wybiera jednostki nieoznaczone dead, mające blue lub red. tagged to AND, anyTag to jeden zbiór OR, withoutTag wyklucza dowolny z podanych tagów. Wyniki i activeOnly mają te same reguły co wcześniej. To podstawowe filtry, nie zagnieżdżony język zapytań.
+
+`canvas.drawLine(x1,y1,x2,y2,color,width)` rysuje odcinek o dodatniej grubości przez istniejący protokół rect; zerowa długość niczego nie rysuje. Przykład: Java `getGame().canvas.drawLine(100,150,160,230,"#ffffff",3)`; JS `this.game.canvas.drawLine(100,150,160,230,"#ffffff",3)`.

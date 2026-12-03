@@ -2,6 +2,11 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import GameApiGuide from './GameApiGuide.jsx';
 import GameDevTerms from './GameDevTerms.jsx';
 
+test('shows UI examples with real screenshots and separate panel, label and popup APIs',()=>{
+ render(<GameApiGuide/>);fireEvent.click(screen.getByRole('button',{name:'Dokumentacja GameLab'}));fireEvent.click(screen.getByRole('button',{name:'UI i przykłady'}));
+ expect(screen.getByRole('heading',{name:'UI: panele, przyciski i napisy'})).toBeInTheDocument();expect(screen.getAllByRole('img')).toHaveLength(4);expect(screen.getByText(/Shift\+Escape oddaje fokus stronie/)).toBeInTheDocument();
+});
+
 test('opens a modal and restores the trigger focus after Escape', () => {
   render(<GameApiGuide />);
   const trigger = screen.getByRole('button', { name: 'Dokumentacja GameLab' });
@@ -104,4 +109,14 @@ it('opens game genre guides from documentation and returns to API', () => {
   expect(document.querySelector('pre').textContent).toContain('Collider2D');
   fireEvent.click(screen.getByRole('button', { name: 'API silnika' }));
   expect(screen.queryByRole('heading', { name: 'Point and click' })).not.toBeInTheDocument();
+});
+
+test('motion and animation tabs keep valid navigation attributes',()=>{
+ render(<GameApiGuide/>);fireEvent.click(screen.getByRole('button',{name:'Dokumentacja GameLab'}));
+ fireEvent.click(screen.getByRole('button',{name:'Ruch i sekwencje'}));
+ expect(screen.getByRole('button',{name:'Ruch i sekwencje'})).toHaveAttribute('aria-current','page');
+ expect(screen.getByRole('button',{name:'Animacje'})).not.toHaveAttribute('aria-current');
+ expect(screen.getByRole('button',{name:'Animacje'}).className).not.toContain('object Object');
+ fireEvent.click(screen.getByRole('button',{name:'Animacje'}));
+ expect(screen.getByRole('heading',{name:'Animacje: sekwencje tekstur i płynny ruch'})).toBeInTheDocument();
 });
