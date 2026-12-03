@@ -29,7 +29,7 @@ const documents = gameLabApi.map(entry => ({
 for (const [name, description] of Object.entries(gameLabMemberDocs)) {
   documents.push({ source: 'src/data/gameLabApi.js', title: name, excerpt: `${name}\n${description}` });
 }
-for (const source of ['shared/lab-game-v2/MOTION.md', 'shared/lab-game-v2/EFFECTS.md', 'shared/lab-game-v2/UI.md', 'docs/game-genres.md', 'shared/lab-game-v2/API.md', 'shared/lab-game-v2/INPUT.md', 'shared/lab-game-v2/AUDIO.md']) {
+for (const source of ['shared/lab-game-v2/SKILLS.md', 'shared/lab-game-v2/MOTION.md', 'shared/lab-game-v2/EFFECTS.md', 'shared/lab-game-v2/UI.md', 'docs/game-genres.md', 'shared/lab-game-v2/API.md', 'shared/lab-game-v2/INPUT.md', 'shared/lab-game-v2/AUDIO.md']) {
   const markdown = readFileSync(new URL(`../${source}`, import.meta.url), 'utf8');
   // Bound prose chunks without splitting a fenced code example.
   for (const section of markdown.split(/(?=^#{1,6} )/m)) {

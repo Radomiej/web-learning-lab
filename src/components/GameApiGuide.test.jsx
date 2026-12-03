@@ -3,7 +3,7 @@ import GameApiGuide from './GameApiGuide.jsx';
 import GameDevTerms from './GameDevTerms.jsx';
 
 test('shows UI examples with real screenshots and separate panel, label and popup APIs',()=>{
- render(<GameApiGuide/>);fireEvent.click(screen.getByRole('button',{name:'Dokumentacja GameLab'}));fireEvent.click(screen.getByRole('button',{name:'UI i przykłady'}));
+ render(<GameApiGuide/>);fireEvent.click(screen.getByRole('button',{name:'Dokumentacja GameLab'}));fireEvent.click(screen.getByRole('button',{name:'Cookbooki'}));fireEvent.click(screen.getByRole('button',{name:'UI i przykłady'}));
  expect(screen.getByRole('heading',{name:'UI: panele, przyciski i napisy'})).toBeInTheDocument();expect(screen.getAllByRole('img')).toHaveLength(4);expect(screen.getByText(/Shift\+Escape oddaje fokus stronie/)).toBeInTheDocument();
 });
 
@@ -24,7 +24,7 @@ test('opens the GameLab quick-start and browsable API reference', () => {
   expect(screen.getByText(/Rozszerz/)).toBeInTheDocument();
   expect([...document.querySelectorAll('pre')].some(pre => pre.textContent.includes('GameLab.run(MyGame)'))).toBe(true);
 
-  fireEvent.click(screen.getByRole('button', { name: 'API silnika' }));
+  fireEvent.click(screen.getByRole('button',{name:'API',exact:true}));fireEvent.click(screen.getByRole('button', { name: 'API silnika' }));
   expect(screen.getByLabelText('Wyszukaj klasę lub metodę')).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText('Wyszukaj klasę lub metodę'), { target: { value: 'onTrigger' } });
   expect(screen.getByText(/onTrigger\(\.\.\.\)/)).toBeInTheDocument();
@@ -102,21 +102,30 @@ test('highlights identifiers without splitting Polish words', () => {
 it('opens game genre guides from documentation and returns to API', () => {
   render(<GameApiGuide />);
   fireEvent.click(screen.getByRole('button', { name: 'Dokumentacja GameLab' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Jak tworzyć gry' }));
+  fireEvent.click(screen.getByRole('button',{name:'Cookbooki'}));fireEvent.click(screen.getByRole('button', { name: 'Jak tworzyć gry' }));
   for (const title of ['Platformówka', 'Action RPG', 'Survival arena', 'Point and click']) {
     expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
   }
   expect(document.querySelector('pre').textContent).toContain('Collider2D');
-  fireEvent.click(screen.getByRole('button', { name: 'API silnika' }));
+  fireEvent.click(screen.getByRole('button',{name:'API',exact:true}));fireEvent.click(screen.getByRole('button', { name: 'API silnika' }));
   expect(screen.queryByRole('heading', { name: 'Point and click' })).not.toBeInTheDocument();
 });
 
 test('motion and animation tabs keep valid navigation attributes',()=>{
  render(<GameApiGuide/>);fireEvent.click(screen.getByRole('button',{name:'Dokumentacja GameLab'}));
- fireEvent.click(screen.getByRole('button',{name:'Ruch i sekwencje'}));
+ fireEvent.click(screen.getByRole('button',{name:'Cookbooki'}));fireEvent.click(screen.getByRole('button',{name:'Ruch i sekwencje'}));
  expect(screen.getByRole('button',{name:'Ruch i sekwencje'})).toHaveAttribute('aria-current','page');
- expect(screen.getByRole('button',{name:'Animacje'})).not.toHaveAttribute('aria-current');
+ expect(screen.queryByRole('button',{name:'Animacje'})).not.toBeInTheDocument();fireEvent.click(screen.getByRole('button',{name:'Assety',exact:true}));
  expect(screen.getByRole('button',{name:'Animacje'}).className).not.toContain('object Object');
  fireEvent.click(screen.getByRole('button',{name:'Animacje'}));
  expect(screen.getByRole('heading',{name:'Animacje: sekwencje tekstur i płynny ruch'})).toBeInTheDocument();
+});
+
+test('groups documentation into API, assets and cookbooks with working recipes',()=>{
+ render(<GameApiGuide/>);fireEvent.click(screen.getByRole('button',{name:'Dokumentacja GameLab'}));
+ const groups=screen.getByRole('navigation',{name:'Kategorie dokumentacji'});expect(groups.querySelectorAll('button')).toHaveLength(3);
+ fireEvent.click(screen.getByRole('button',{name:'Cookbooki',exact:true}));expect(screen.queryByRole('button',{name:'Animacje'})).not.toBeInTheDocument();
+ expect(screen.getByRole('heading',{name:'Skille i efekty krok po kroku'})).toBeInTheDocument();fireEvent.click(screen.getByText('Chain lightning — błyskawica między celami',{exact:true}));
+ expect(document.querySelector('details[open] pre').textContent).toContain('Lightning2D');
+ fireEvent.click(screen.getByRole('button',{name:'Assety',exact:true}));expect(screen.getByRole('button',{name:'Animacje'})).toBeInTheDocument();expect(screen.queryByRole('button',{name:'Skille i efekty'})).not.toBeInTheDocument();
 });

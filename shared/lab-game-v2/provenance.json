@@ -134,6 +134,10 @@
     "shared/lab-game-v2/screenshots/ui-gallery.png": "298be649e0a8622a1a3d7fd7e6e5819881f63541bf6b9e0992e1facaa680508b",
     "shared/lab-game-v2/screenshots/ui-paused.png": "46b40de405159298bb0dbd377141b953350f587502621da547dce7e0a3bf3ad3",
     "shared/lab-game-v2/sequences.js": "c117488c7b14694f139200fd4b73478a2b4d76df59ceb0556c446443c5f7c204",
-    "shared/lab-game-v2/tutorTools.js": "e059bf951b6025467de2e4abc5b89ab150af2972865991f3743a04e40d95b497"
+    "shared/lab-game-v2/tutorTools.js": "e059bf951b6025467de2e4abc5b89ab150af2972865991f3743a04e40d95b497",
+    "shared/lab-game-v2/SKILLS.md": "d2d1ae3937eb9f5defedeb49ab147605fbd9c048ca63d27e921fcaef7d5641c9",
+    "shared/lab-game-v2/skillRecipes.js": "5880ebcf6557dd0a7c6ebe2fc5f5b385dc40b9cc538a15203a727e60c71193d7",
+    "shared/lab-game-v2/editor/GuideNavigation.jsx": "3b804574675a5e0cde6015ccc7d032b94d77c5a3fb46c321f003fdf85a7e70a5",
+    "shared/lab-game-v2/editor/SkillCookbook.jsx": "86ac0a669c2012911f6aeed5a201c91e29c468e24cd6e143220dc0648c69464f"
   }
 }

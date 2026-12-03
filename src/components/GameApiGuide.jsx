@@ -1,3 +1,5 @@
+import {GuideNavigation} from '../../shared/lab-game-v2/editor/GuideNavigation.jsx';
+import {SkillCookbook} from '../../shared/lab-game-v2/editor/SkillCookbook.jsx';
 import {MotionExamples} from '../../shared/lab-game-v2/editor/MotionExamples.jsx';
 import {AnimationCatalog} from '../../shared/lab-game-v2/editor/AssetCatalog.jsx';
 import {UIExamples} from '../../shared/lab-game-v2/editor/UIExamples.jsx';
@@ -121,18 +123,8 @@ export default function GameApiGuide() {
     {open && createPortal(<dialog ref={dialogRef} className="game-guide-modal" aria-label="Dokumentacja GameLab" onCancel={event => { event.preventDefault(); setOpen(false); }} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); setOpen(false); } }} onClick={event => { if (event.target === event.currentTarget) setOpen(false); }}>
     <header className="game-guide-heading"><div><p className="eyebrow">GameLab · Dokumentacja silnika</p><h2>Obiekty, komponenty i API</h2></div><button className="button button--ghost" type="button" onClick={() => setOpen(false)} aria-label="Zamknij dokumentację">Zamknij ×</button></header>
     <div className="game-api-body">
-      <nav className="game-api-nav" aria-label="Rozdziały dokumentacji GameLab">
-        <button type="button" className={section === 'start' ? 'is-active' : ''} aria-current={section === 'start' ? 'page' : undefined} onClick={() => setSection('start')}>Pierwsze kroki</button>
-        <button type="button" className={section === 'components' ? 'is-active' : ''} aria-current={section === 'components' ? 'page' : undefined} onClick={() => setSection('components')}>Komponenty</button>
-        <button type="button" className={section === 'motion' ? 'is-active' : ''} aria-current={section === 'motion' ? 'page' : undefined} onClick={() => setSection('motion')}>Ruch i sekwencje</button>
-        <button type="button" className={section === 'animations' ? 'is-active' : ''} aria-current={section === 'animations' ? 'page' : undefined} onClick={() => setSection('animations')}>Animacje</button>
-        <button type="button" className={section === 'assets' ? 'is-active' : ''} aria-current={section === 'assets' ? 'page' : undefined} onClick={() => setSection('assets')}>Assety</button>
-        <button type="button" className={section === 'reference' ? 'is-active' : ''} aria-current={section === 'reference' ? 'page' : undefined} onClick={() => setSection('reference')}>API silnika</button>
-        <button type="button" className={section === 'architecture' ? 'is-active' : ''} aria-current={section === 'architecture' ? 'page' : undefined} onClick={() => setSection('architecture')}>Architektura</button>
-        <button type="button" className={section === 'ui' ? 'is-active' : ''} aria-current={section === 'ui' ? 'page' : undefined} onClick={() => setSection('ui')}>UI i przykłady</button>
-        <button type="button" className={section === 'genres' ? 'is-active' : ''} aria-current={section === 'genres' ? 'page' : undefined} onClick={() => setSection('genres')}>Jak tworzyć gry</button>
-      </nav>
-      {section === 'motion' ? <MotionExamples language="javascript"/> : section === 'animations' ? <AnimationCatalog language="javascript"/> : section === 'ui' ? <UIExamples/> : section === 'start' ? <div className="game-api-start">
+      <GuideNavigation section={section} onChange={setSection}/>
+      {section === 'skills' ? <SkillCookbook/> : section === 'motion' ? <MotionExamples language="javascript"/> : section === 'animations' ? <AnimationCatalog language="javascript"/> : section === 'ui' ? <UIExamples/> : section === 'start' ? <div className="game-api-start">
         <div className="game-api-intro">
           <p>W <code>game.js</code> piszesz scenę oraz komponenty. Gotowe API jest dostępne jako <code>GameLab</code>. HTML i CSS edytujesz w osobnych zakładkach, a podgląd korzysta z prawdziwego canvasu.</p>
           <ol><li>Rozszerz <code>GameLab.Game</code>.</li><li>W <code>onCreate()</code> utwórz obiekty i dodaj im komponenty.</li><li>W <code>onUpdate(delta)</code> aktualizuj grę; delta jest czasem w sekundach.</li><li>Na końcu pliku dodaj <code>GameLab.run(MyGame)</code>. Kliknij przycisk ▶ Play, aby uruchomić grę i sprawdzić zadanie.</li></ol>
