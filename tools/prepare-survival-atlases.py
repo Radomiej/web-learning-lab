@@ -28,6 +28,13 @@ for category, filename in SOURCES.items():
     for n in range(25):
         col, row = n % 5, n // 5
         cell = image.crop((round(col * image.width / 5), round(row * image.height / 5), round((col + 1) * image.width / 5), round((row + 1) * image.height / 5)))
+        # Generated sprites do not follow the nominal grid at the last row.
+        # Recover full stalks/wings before resizing; shipping-atlas offsets
+        # cannot recover pixels already lost during this first crop.
+        if category == "characters" and n in (23, 24):
+            assert image.size == (1254, 1254), "Review character source crop coordinates"
+            box = {23: (760, 960, 975, 1220), 24: (980, 955, 1254, 1225)}[n]
+            cell = image.crop(box)
         mask = cell.getchannel("A").point(lambda a: 255 if a > 16 else 0)
         bbox = mask.getbbox()
         assert bbox, f"{category} slot {n}: empty"

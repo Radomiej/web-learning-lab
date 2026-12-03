@@ -11,6 +11,29 @@ from pathlib import Path
 from PIL import Image
 
 
+def restore_full_frames(atlas, source):
+    """Recover sprites crossing the original generated sheet's nominal grid.
+
+    Measured on the original 1254x1254 sheet, not on the already cropped atlas.
+    These boxes include the eye's upper stalks and the demon's complete wings.
+    """
+    if source.size != (1254, 1254):
+        raise ValueError('Restoration requires the original 1254x1254 character sheet')
+    result = atlas.copy()
+    for index, box in {23: (760, 960, 975, 1220),
+                       24: (980, 955, 1254, 1225)}.items():
+        sprite = source.crop(box).convert('RGBA')
+        sprite.putalpha(sprite.getchannel('A').point(lambda a: a if a > 16 else 0))
+        sprite = sprite.crop(sprite.getchannel('A').getbbox())
+        scale = min(112 / sprite.width, 112 / sprite.height)
+        sprite = sprite.resize((round(sprite.width * scale), round(sprite.height * scale)),
+                               Image.Resampling.NEAREST)
+        frame = Image.new('RGBA', (128, 128))
+        frame.alpha_composite(sprite, ((128 - sprite.width) // 2, (128 - sprite.height) // 2))
+        result.paste(frame, (index % 5 * 128, index // 5 * 128))
+    return result
+
+
 def components(image):
     alpha = image.getchannel('A')
     remaining = {(x, y) for y in range(image.height) for x in range(image.width)
@@ -81,7 +104,11 @@ if __name__ == '__main__':
     parser.add_argument('--source', type=Path, default=Path(__file__).resolve().parents[1]
                         / 'public/game-assets/survival-characters.png')
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--restore-source', type=Path,
+                        help='Original generated sheet; recover the full eye and demon')
     args = parser.parse_args()
     result, report = normalize(Image.open(args.source).convert('RGBA'))
+    if args.restore_source:
+        result = restore_full_frames(result, Image.open(args.restore_source).convert('RGBA'))
     result.save(args.output)
     print(json.dumps(report, indent=2))
