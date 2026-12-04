@@ -288,7 +288,7 @@ test('collider API: asTrigger, derived circle size, bounds, Layers and guarded o
       const coin = this.createObject('Coin').setPosition(200, 100);
       coin.addComponent(new lab.CircleCollider2D(10).asTrigger());
       const ghost = this.createObject('Ghost').setPosition(130, 300);
-      ghost.addComponent(new lab.CharacterController2D());
+      // An object without a collider has no physical body.
       const mover = this.createObject('Mover').setPosition(100, 300);
       mover.addComponent(new lab.Collider2D(20, 20));
       mover.addComponent(new lab.CharacterController2D());

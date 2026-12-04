@@ -127,9 +127,10 @@ export function createPhysics(game, types, SpatialHash) {
     if(game.spatialRevision!==before)rebuild();
   }
   function step(delta) {
+    for(const o of game.getObjects()){const v=o.getComponent(CharacterController2D);if(live(o)&&v?.enabled&&v.created)v.validateCollider();}
     rebuild(); contacts.clear(); stats.candidates = stats.narrowPhaseTests = 0;
     for (const o of [...bodies.values()]) {
-      const v = o.getComponent(CharacterController2D); if (!ready(o) || !v?.enabled || !v.created) continue;
+      const v = o.getComponent(CharacterController2D); if(live(o)&&v?.enabled&&v.created)v.validateCollider(); if (!ready(o) || !v?.enabled || !v.created) continue;
       const p = o.getComponent(Projectile2D);
       if (p?.enabled) {
         const dt = Math.min(delta, p.remainingLifetime), dx = v.velocity.x * dt, dy = v.velocity.y * dt;

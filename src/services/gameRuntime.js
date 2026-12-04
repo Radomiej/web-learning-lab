@@ -346,8 +346,13 @@ export function createGameLab(environment = {}, shared = { Assets, assetManifest
   class CharacterController2D extends Component {
     constructor() { super(); this.velocity = { x: 0, y: 0 }; this.direction = new Vector2(1, 0); this.constrainToBounds = true; }
     getDirection() { return this.direction.copy(); }
+    validateCollider() {
+      const collider=this.getComponent(Collider2D);
+      if(!collider?.enabled)throw new Error(`Obiekt ${this.gameObject.name} → ${this.constructor.name}: ${collider?'Collider2D jest wyłączony':'brakuje Collider2D'}. Dodaj lub włącz Collider2D (także CircleCollider2D) na tym samym obiekcie.`);
+    }
     onAfterMove() {}
     move(x, y, speed = 120) {
+      if(this.created&&this.enabled&&this.gameObject.active)this.validateCollider();
       finite(x, 'Kierunek x'); finite(y, 'Kierunek y'); finite(speed, 'Prędkość');
       if(speed<0)throw new Error('Prędkość nie może być ujemna.');
       const length = Math.hypot(x, y);
@@ -558,6 +563,7 @@ export function createGameLab(environment = {}, shared = { Assets, assetManifest
         for (const object of [...this.objects]) for (const component of [...object.components]) {
           if (!object.destroyed && !component.destroyed && !component.created) {
             pending = true; component.created = true; this.spatialRevision++;component.onCreate();
+            if(component instanceof CharacterController2D&&component.enabled&&object.active)component.validateCollider();
           }
         }
         if (!pending) return;

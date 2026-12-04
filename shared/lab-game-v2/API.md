@@ -114,3 +114,11 @@ UI: [panele nine-patch, przyciski, etykiety, paski i FloatingText ze screenami](
 `query().tagged("unit").anyTag("blue","red").withoutTag("dead").all()` wybiera jednostki nieoznaczone dead, mające blue lub red. tagged to AND, anyTag to jeden zbiór OR, withoutTag wyklucza dowolny z podanych tagów. Wyniki i activeOnly mają te same reguły co wcześniej. To podstawowe filtry, nie zagnieżdżony język zapytań.
 
 `canvas.drawLine(x1,y1,x2,y2,color,width)` rysuje odcinek o dodatniej grubości przez istniejący protokół rect; zerowa długość niczego nie rysuje. Przykład: Java `getGame().canvas.drawLine(100,150,160,230,"#ffffff",3)`; JS `this.game.canvas.drawLine(100,150,160,230,"#ffffff",3)`.
+
+## Błędy konfiguracji ruchu
+
+CharacterController2D oraz jego podklasy wymagają aktywnego Collider2D lub CircleCollider2D na tym samym GameObject. Kolejność dodania komponentów w onCreate gry nie ma znaczenia. Brak collidera zgłasza błąd podczas uruchomienia, a usunięcie lub wyłączenie podczas gry — przy kolejnym ruchu lub kroku fizyki. Wyłączony kontroler nie wymaga collidera, dopóki go nie włączysz.
+
+Przykład: `Obiekt Enemy → CharacterController2D: brakuje Collider2D. Dodaj lub włącz Collider2D (także CircleCollider2D) na tym samym obiekcie.`
+
+W Java błąd we własnym komponencie podaje obiekt, klasę i callback, np. `Obiekt Enemy → EnemyAI.onUpdate(): IllegalArgumentException: Predkosc musi byc dodatnia`. Oryginalny opis wyjątku pozostaje widoczny. Dostępny plik/metoda i linia są pokazywane bez zgadywania. Ślad techniczny można rozwinąć w konsoli.
