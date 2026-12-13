@@ -109,6 +109,7 @@ export default function LessonWorkspace({
           preview={inlinePreview}
           feedback={feedbackPanel}
           submission={completion}
+          studentCss={files.files['styles.css']}
           studentHtml={files.files['index.html'] ?? files.files[files.entry] ?? ''}
         />
       </div>

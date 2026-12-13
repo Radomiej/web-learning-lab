@@ -22,7 +22,7 @@ import { taskLearningFor } from './data/taskLearning.js';
 
 function starterEntry(task, track) {
   const project = normalizeProject(task?.starter, { track });
-  if (['css', 'css-gd'].includes(track) && Object.hasOwn(project.files, 'styles.css')) return 'styles.css';
+  if (['css', 'css-gd', 'layout'].includes(track) && Object.hasOwn(project.files, 'styles.css')) return 'styles.css';
   if (track === 'js' && Object.hasOwn(project.files, 'script.js')) return 'script.js';
   return project.runtime?.kind === 'game-js' ? 'game.js' : project.entry;
 }

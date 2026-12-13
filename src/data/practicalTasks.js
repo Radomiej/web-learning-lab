@@ -1,3 +1,4 @@
+import {layoutScene} from './layoutStudio.js';
 import { cssGdProject } from './cssGdScene.js';
 import { createTask } from './lessonFactories.js';
 import { htmlInstructions, htmlTaskIntro, htmlTaskHint } from './htmlInstructions.js';
@@ -61,7 +62,7 @@ const layoutPlans = {
   ],
   3: [
     [['display', 'flex'], ['flex-basis', '80px', '.item'], ['flex-grow', '1', '.item']],
-    [['display', 'flex'], ['flex-grow', '2', '.item:first-child'], ['flex-shrink', '0', '.item:first-child']],
+    [['display', 'flex'], ['flex-grow', '2', '.item:first-child'], ['flex-shrink', '0', '.item:first-child'], ['flex-grow','1','.item:nth-child(2)'], ['flex-grow','1','.item:last-child']],
     [['display', 'flex'], ['flex-basis', '0%', '.item'], ['flex-grow', '1', '.item'], ['flex-shrink', '1', '.item']],
   ],
   4: [
@@ -204,7 +205,6 @@ export function practicalTasks(definition, base) {
       const independent = definition.track === 'css' && variant === 2 ? independentStyles[localOrder] : null;
       if (independent) { task.title = independent[0]; plan = independent[2]; }
       if (definition.track === 'layout') task.title = layoutScenarios[localOrder][variant];
-      task.prompt = `Pracuj w pliku styles.css. HTML jest już przygotowany: kontener ma class="practice", a trzy elementy w środku mają class="item". Zapis .practice w CSS wybiera kontener, a .item wybiera jego elementy — to nazwy klas, nie plików. Dodaj reguły według kroków poniżej, np. .practice { display: flex; }. Sprawdzamy rzeczywisty styl w podglądzie. ${localOrder === 6 && definition.track === 'css' ? 'Dodaj też stan :hover zmieniający opacity oraz wyłączenie przejść w prefers-reduced-motion.' : ''}`;
       if (definition.track === 'css') {
         const targets = plan.map(([property, value, selector = '.practice']) => selector + ' — ' + property + ' ' + value);
         task.prompt = independent ? independent[1] : 'Odszukaj kontener .practice w HTML. W arkuszu nadaj mu styl i sprawdź, które zmiany obejmą również jego dzieci.';
@@ -215,6 +215,12 @@ export function practicalTasks(definition, base) {
       task.solution = { ...task.starter, baseCss: base.baseCss + '\n' + ruleText(plan) };
       if (definition.track === 'css') task.solution = { ...task.starter, themeCss: task.starter.themeCss + '\n' + ruleText(plan) };
       if (localOrder === 6) task.solution.baseCss += '\n.practice:hover { opacity: .6; }\n@media (prefers-reduced-motion: reduce) { .practice { transition: none; } }';
+      if (definition.track === 'layout') {
+        const scene = layoutScene(localOrder,variant);
+        task.prompt = scene.prompt;
+        task.starter = {html:scene.html,baseCss:scene.baseCss,themeCss:scene.preset+'\n/* TODO: ułóż elementy */'};
+        task.solution = {...task.starter,themeCss:scene.preset+'\n'+ruleText(plan)};
+      }
       const [leadProperty, leadValue] = plan[0];
       task.solutionExplanation = definition.track === 'layout'
         ? `W styles.css dopisano poniższe reguły: najpierw ${leadProperty}: ${leadValue} włącza nowy układ kontenera, a kolejne właściwości sterują rozmieszczeniem elementów.`
@@ -234,8 +240,18 @@ export function practicalTasks(definition, base) {
         plan = [...plan, extra];
         if (selector === '#featured') plan.push(['color', 'rgb(128, 0, 128)', selector]);
       }
-      add('elementExists', 'W index.html zachowaj kontener z class="practice" i trzy elementy z class="item" bezpośrednio w jego wnętrzu.', { selector: '.practice:has(> .item:nth-child(3))' });
-      plan.forEach(([property, expected, selector = '.practice']) => add('computedStyle', `${styleTarget(selector)} ustaw właściwość ${property} na ${expected}. Regułę zapisz dla ${selector}.`, { selector, property, expected }));
+      if (definition.track === 'css') {
+        add('elementExists', 'W index.html zachowaj kontener z class="practice" i trzy elementy z class="item" bezpośrednio w jego wnętrzu.', { selector: '.practice:has(> .item:nth-child(3))' });
+        plan.forEach(([property, expected, selector = '.practice']) => add('computedStyle', `${styleTarget(selector)} ustaw właściwość ${property} na ${expected}. Regułę zapisz dla ${selector}.`, { selector, property, expected }));
+      } else {
+        const count = task.starter.html.match(/class="item"/g).length;
+        add('elementExists', `Zachowaj kontener .practice i jego elementy .item (łącznie ${count}).`, { selector: `.practice > .item:nth-child(${count}):last-child` });
+        for (const [property, expected, selector = '.practice'] of plan) {
+          const targets = selector === '.item'
+            ? Array.from({length:count}, (_,i)=>'.item:nth-child('+(i+1)+')') : [selector];
+          for (const target of targets) add('computedStyle', `${styleTarget(selector)} sprawdź ${property}${targets.length>1?' ('+target+')':''}.`, { selector:target, property, expected });
+        }
+      }
       if (localOrder === 8) add('noHorizontalOverflow', 'Unikaj poziomego przewijania w podglądzie');
     } else {
       return null;

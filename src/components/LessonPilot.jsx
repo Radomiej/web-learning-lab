@@ -1,3 +1,4 @@
+import LayoutStudio from './LayoutStudio.jsx';
 import PhpTemplateLab from './PhpTemplateLab.jsx';
 import SelectorLab from './SelectorLab.jsx';
 import StyleComparison from './StyleComparison.jsx';
@@ -109,7 +110,7 @@ function PredictionQuiz({ question, options }) {
 // Układ „pilot" — jak w java-lab: teoria pod ręką, przewidywanie z próbą
 // krokową i zadanie z edytorem + podglądem na żywo w jednym widoku.
 export default function LessonPilot({
-  lesson, activeTask, learning, completedTasks, onTaskChange, onNextLesson, editor, preview, feedback, submission, studentHtml,
+  lesson, activeTask, learning, completedTasks, onTaskChange, onNextLesson, editor, preview, feedback, submission, studentHtml, studentCss,
 }) {
   const heading = useRef(null);
   useEffect(() => {
@@ -153,6 +154,7 @@ export default function LessonPilot({
       ))}
     </nav>
 
+    {lesson.track === 'layout' && <LayoutStudio key={'studio-'+activeTask.id} order={lesson.order} task={activeTask} css={studentCss ?? activeTask.starter.files['styles.css']}/>}
     {taskIndex === 0 && ["php-loops", "php-arrays-foreach"].includes(lesson.id) && <PhpTemplateLab key={lesson.id} kind={lesson.id === "php-loops" ? "for" : "foreach"} />}
     {["css-selectors", "css-gd-menu-selectors"].includes(lesson.id) && <SelectorLab key={`selector-${activeTask.id}`} track={lesson.track} step={taskIndex} />}
     {lesson.track === 'css-gd' && <StyleComparison key={`compare-${activeTask.id}`} order={lesson.order - 1000}
@@ -168,14 +170,14 @@ export default function LessonPilot({
         : <AnswerDetails answer={challenge.answer} Terms={Terms} />}
     </section>}
     <div className="pilot-learning">
-      <details className="pilot-disclosure" key={`theory-${activeTask.id}`} open={!practice}>
-        <summary><strong>Teoria pod ręką</strong><span>{learning.title}</span></summary>
+      <details className="pilot-disclosure" key={`theory-${activeTask.id}`} open={!practice && lesson.track!=='layout'}>
+        <summary><strong>{lesson.track==='layout'?'Eksperymentuj z układem':'Teoria pod ręką'}</strong><span>{learning.title}</span></summary>
         <div className="pilot-disclosure-body">
           <h2>{learning.title}</h2>
           <p><Terms text={learning.text} /></p>
           <div className="pilot-theory-grid">
             <TheoryVisual key={activeTask.id} learning={learning} />
-            <div><h3>Zapis w kodzie</h3><CodeExample key={activeTask.id} code={learning.code} /></div>
+            {(lesson.track!=='layout' || activeTask.mode!=='independent') && <div><h3>Zapis w kodzie</h3><CodeExample key={activeTask.id} code={learning.code} /></div>}
           </div>
           {gameUi && learning.visual?.kind === 'html' && (
             <div className="pilot-theory-tree">
@@ -186,13 +188,13 @@ export default function LessonPilot({
           <button type="button" className="pilot-return" onClick={focusTask}>Wróć do edytora ↓</button>
         </div>
       </details>
-      <details className="pilot-disclosure" key={`predict-${activeTask.id}`}>
+      <details className="pilot-disclosure" key={`predict-${activeTask.id}`} open={lesson.track==='layout'}>
         <summary><strong>{practice ? 'Prześledź przykład' : 'Przewidź i sprawdź'}</strong><span><Terms text={learning.question} /></span><small>{practice ? 'Wyjaśnienie' : 'Opcjonalnie'}</small></summary>
         <div className="pilot-disclosure-body">
           <p><Terms text={learning.prediction.context} /></p>
-          <div className="pilot-prediction-code">
+          {lesson.track !== 'layout' && <div className="pilot-prediction-code">
             <CodeExample label="Kod próby" code={learning.prediction.code} />
-          </div>
+          </div>}
           {(!practice || learning.warmup) && <PredictionQuiz question={learning.prediction.quizQuestion} options={learning.prediction.options} />}
           {learning.trace ? <>
             {learning.trial && <p><strong>Sprawdź.</strong> <Terms text={learning.trial} /></p>}
