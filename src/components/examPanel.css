@@ -1,0 +1,21 @@
+.exam-panel { border:1px solid #c5dbe2; background:white; color:#183449; border-radius:16px; padding:18px; margin-bottom:16px; }
+.exam-panel h2 { font-size:1.1rem; font-weight:750; }
+.exam-panel p, .exam-panel li { font-size:.92rem; margin-bottom:10px; }
+.exam-steps { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+.exam-steps button { border-radius:9px; border:1px solid #b6cfd5; padding:9px 12px; color:#1e4458; background:#f3f8fa; font-weight:600; }
+.exam-steps [aria-current] { background:#006d68; border-color:#006d68; color:white; }
+.exam-panel .btn { margin:3px; }
+.lab-paper { margin:auto; padding:24px clamp(14px,4vw,48px) 50px; max-width:1020px; color:#193448; background:#f4f8fa; font:16px/1.5 system-ui,sans-serif; min-height:100dvh; }
+.lab-paper header { display:flex; align-items:center; flex-wrap:wrap; gap:16px; color:#086660; font-weight:700; }
+.lab-paper h1 { font-size:clamp(23px,4vw,34px); margin:18px 0 6px; }
+.lab-paper p { margin:6px 0 14px; }
+.lab-paper button { font:600 14px system-ui; border:1px solid #c5dbe2; background:white; color:#193448; padding:11px 15px; border-radius:10px; cursor:pointer; }
+.lab-paper .btn-run,.lab-paper .exam-code button,.lab-paper .exam-steps [aria-current] { background:#006d68; color:white; }
+.lab-paper button:disabled { opacity:.6; cursor:wait; }
+.lab-paper button:hover { box-shadow:0 0 0 2px #4ba9a4; }
+.lab-paper .exam-code { background:white; padding:18px; border:1px solid #c5dbe2; border-radius:16px; }
+.lab-paper h2 { margin:0; font-size:20px; }
+.lab-paper textarea,.lab-paper pre { box-sizing:border-box; width:100%; min-height:190px; resize:vertical; display:block; font:15px/1.6 monospace; padding:16px; margin:8px 0 14px; border-radius:10px; border:none; background:#10283b; color:#ebf9ff; }
+.lab-paper pre { min-height:0; white-space:pre-wrap; }
+.lab-paper iframe { width:100%; display:block; margin-top:12px; border:1px solid #c5dbe2; border-radius:8px; }
+.lab-paper li,.lab-paper p { overflow-wrap:anywhere; }

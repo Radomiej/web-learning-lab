@@ -1,3 +1,4 @@
+import { useExamScore, resetExamScore } from './hooks/useExamScore.js';
 import {createCourseRoutes} from './services/courseRoutes.js';
 import {useCourseRoute} from './hooks/useCourseRoute.js';
 import {useSessionTelemetry} from './hooks/useSessionTelemetry.js';
@@ -37,6 +38,7 @@ export default function App() {
     updateFiles,
     resetTask,
     markTaskComplete,
+    resetScore,
     hardReset,
     day,
     storageWarning,
@@ -199,6 +201,7 @@ export default function App() {
     previewRuntime.clearRuntime();setSidebarOpen(false);
   });
 
+  const examScore = useExamScore();
   const sidebar = (
     <Sidebar
       telemetry={telemetry}
@@ -218,6 +221,13 @@ export default function App() {
       onLessonChange={(lessonId) => {
         selectLesson(lessonId);
         setSidebarOpen(false);
+      }}
+      score={completedTasks.length + examScore}
+      onResetScore={() => {
+        awardedRunRef.current = `${activeTask.id}:${previewRuntime.runId}`;
+        previewRuntime.clearRuntime();
+        resetScore();
+        resetExamScore();
       }}
       onOpenSettings={() => setDialog("settings")}
       onClose={() => setSidebarOpen(false)}
@@ -391,6 +401,7 @@ export default function App() {
               className="button button--danger"
               type="button"
               onClick={() => {
+                resetExamScore();
                 hardReset();
                 localStorage.removeItem(workHistoryKey);
                 setProjectRevision(value => value + 1);

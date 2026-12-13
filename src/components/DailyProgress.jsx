@@ -1,11 +1,15 @@
-import 'daisyui/components/radialprogress.css';
+import 'daisyui/components/badge.css';
 import './labMenu.css';
 
-export default function DailyProgress({ completed, total }) {
-  const percent = total ? Math.round(completed * 100 / total) : 0;
-  return <section className="lab-day" aria-label="Postęp kursu">
-    <div className="radial-progress" style={{ '--value': percent }} role="progressbar"
-      aria-label="Dzisiejszy postęp" aria-valuenow={percent} aria-valuemax={100}>{percent}%</div>
-    <div><strong>Dzisiaj · {completed} / {total}</strong><small>Reset o północy</small></div>
+export default function DailyProgress({ completed = 0, onReset }) {
+  return <section className="lab-day" aria-label="Dzisiejsze ELO">
+    <div className="lab-score">
+      <span className="badge">ELO</span>
+      <strong aria-live="polite">{completed}</strong>
+      <button type="button" onClick={() => {
+        if (window.confirm('Wyzerować dzisiejsze ELO i zaliczenia w tym Labie? Kod i arkusze pozostaną zapisane.')) onReset();
+      }}>Reset</button>
+    </div>
+    <small>1 zadanie = 1 pkt · do północy</small>
   </section>;
 }

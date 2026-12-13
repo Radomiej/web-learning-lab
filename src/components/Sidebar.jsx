@@ -12,6 +12,7 @@ export default function Sidebar({
   completedTasks,
   onTrackChange,
   onLessonChange,
+  score, onResetScore,
   onOpenSettings,
   onClose,
   isOpen = false,
@@ -20,7 +21,7 @@ export default function Sidebar({
   const trackLessons = lessons.filter(
     (lesson) => lesson.track === selectedTrack,
   );
-  const completedCount = completedTasks.length;
+
   const currentLesson = trackLessons.find(lesson => lesson.id === selectedLessonId) || trackLessons[0];
 
   return (
@@ -61,7 +62,7 @@ export default function Sidebar({
       </div>
 
       <StudentIdentity telemetry={telemetry} compact />
-      <DailyProgress completed={completedCount} total={lessons.reduce((sum, lesson) => sum + lesson.tasks.filter(task => task.mode !== 'playground').length, 0)} />
+      <DailyProgress completed={score} onReset={onResetScore} />
 
       <div className="sidebar-navigation-scroll">
       <details className="sidebar-section sidebar-track-picker">
@@ -175,6 +176,11 @@ export default function Sidebar({
       </div>
 
       </details>
+      <a className="lab-exam-link" href="#egzamin">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+          <rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2h6v5H9zM8 13l3 3 5-6"/>
+        </svg>Egzamin próbny
+      </a>
       <a className="sidebar-generator" href={`#zadania?lekcja=${encodeURIComponent(selectedLessonId)}&zadanie=${encodeURIComponent(selectedTask?.id || '')}&poziom=${selectedTask?.mode === 'guided' ? 'easy' : selectedTask?.mode === 'challenge' ? 'challenge' : 'standard'}`} onClick={onClose}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h4m3 1v6m-3-3h6"/></svg>Generator zadań</a>
       </div>
 

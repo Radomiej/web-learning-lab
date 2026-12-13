@@ -233,6 +233,7 @@ export function useCourseProgress(lessons = []) {
     updateFiles,
     resetTask,
     markTaskComplete,
+    resetScore: () => setStoredProgress(current => ({ ...current, completedTasks: [] })),
     hardReset,
   };
 }
