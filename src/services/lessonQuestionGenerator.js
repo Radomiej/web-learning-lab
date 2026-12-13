@@ -3,6 +3,12 @@ import { lessonSequence } from '../data/lessonNumbers.js';
 import { courseQuizPages } from '../../shared/assignments/courseQuizCatalog.js';
 import { jsCoursePages } from '../data/jsCoursePages.js';
 
+const extraDistractors = {
+  'php-html-template': 'Przeglądarka otrzymuje kod PHP i wykonuje go po załadowaniu strony.',
+  'php-javascript-data': 'Każde kliknięcie automatycznie uruchamia skrypt PHP na serwerze.',
+  'php-json-data': 'Przeglądarka musi wysłać drugie żądanie, zanim odczyta dane osadzone w skrypcie.',
+};
+
 const MAX_QUESTIONS = 6;
 
 const TOPICS_BY_ID = { ...Object.fromEntries(javascriptLessonTemplates.map(({lessonId,topic}) => [lessonId,topic])), 'js-variables': 'variables' };
@@ -137,6 +143,7 @@ export function generateLessonQuestions(lesson, { seed = 0, count, topic: explic
     return shuffled(pages.map((page, index) => ({ page, index })), random).slice(0, total).map(({ page, index }) => {
       const id = `${lesson.id}:${String(seed)}:${index}`;
       const distractors = shuffled([...new Set(pages.filter(other => other.result !== page.result).map(other => other.result))], random).slice(0, 3);
+      if (distractors.length === 2 && extraDistractors[lesson.id]) distractors.push(extraDistractors[lesson.id]);
       const options = shuffled([page.result, ...distractors].map((text, optionIndex) => ({ id: `${id}:option-${optionIndex}`, text })), random);
       return { id, topic: lesson.id, type: 'single-choice', prompt: `${page.title} — wybierz poprawne stwierdzenie.`, code: page.code, options, correctOptionId: `${id}:option-0`, explanation: page.text };
     });

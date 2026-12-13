@@ -8,7 +8,7 @@ describe('formatSource', () => {
     const source = buildCourseProject('js', 'input', 'independent').files['SpaceShooter.js'];
     const formatted = formatSource(source);
     expect(formatted).toContain('onUpdate() {\n');
-    expect(formatted).toContain('    if(this.game.input.isKeyPressed(GameLab.Keys.SPACE)) this.requireComponent(BulletShooter).shoot();');
+    expect(formatted).toContain('    if (this.game.input.isKeyPressed(GameLab.Keys.SPACE)) {\n      this.requireComponent(BulletShooter).shoot();');
     expect(formatted).toContain('import BulletShooter');
     expect(formatted.trim().endsWith('}')).toBe(true);
     // Braces stay balanced and code still parses as a module body.
@@ -45,7 +45,7 @@ describe('formatSource', () => {
     expect(formatted).toContain('public class BulletShooter extends Component {\n');
     expect(formatted).toContain('public void shoot()');
     expect(formatted).toContain('requireComponent(CharacterController2D.class)');
-    expect(formatted).toContain('new Projectile2D(d.x,d.y,240,2,gameObject)');
+    expect(formatted).toContain('new Projectile2D(d.x, d.y, 240, 2, gameObject)');
     const shooter = formatSource(buildCourseProject('java', 'input', 'independent').files['SpaceShooter.java']);
     expect(shooter).toContain('@Override');
     expect(shooter).toContain('requireComponent(BulletShooter.class).shoot()');
