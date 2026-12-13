@@ -11,8 +11,8 @@ test('circle renders around its center with camera, visual scale and independent
  const cam=this.createObject('Camera').addComponent(new lab.Camera2D());cam.offsetX=20;cam.offsetY=10;
  }}
  try {lab.run(Scene,{canvas});lab.current.step(0);
- expect(lab.current.canvas.commands.find(c=>c.op==='circle')).toMatchObject({x:100,y:80,screenX:80,screenY:70,radius:12,scaleX:2,scaleY:3,color:'#f00'});
- expect(calls).toContainEqual(['arc',0,0,12,0,Math.PI*2]);expect(calls).toContainEqual(['translate',80,70]);
+ expect(lab.current.canvas.commands.find(c=>c.op==='circle')).toMatchObject({x:100,y:80,screenX:lab.Screen.width/2+80,screenY:lab.Screen.height/2+70,radius:12,scaleX:2,scaleY:3,color:'#f00'});
+ expect(calls).toContainEqual(['arc',0,0,12,0,Math.PI*2]);expect(calls).toContainEqual(['translate',lab.Screen.width/2+80,lab.Screen.height/2+70]);
  expect(lab.current.find('Circle').getComponent(lab.CircleCollider2D).radius).toBe(7);
  expect(lab.current.canvas.commands.find(c=>c.op==='rect')).toMatchObject({width:40,height:20});
  }finally{lab.dispose();}

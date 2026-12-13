@@ -32,7 +32,12 @@ test('every exported starter and solution uses real project files', () => {
       } else {
         expect(project.entry).toBe('index.html');
         expect(project.files['index.html']).toMatch(/^<!doctype html>/i);
-        expect(Object.keys(project.files).filter((path) => path.endsWith('.css'))).toEqual(['styles.css']);
+        const scene = lesson.track === 'css-gd' && project !== lesson.starter && project !== lesson.solution;
+        expect(Object.keys(project.files).filter(path => path.endsWith('.css'))).toEqual(scene ? ['styles.css', 'scena.css'] : ['styles.css']);
+        if (scene) {
+          expect(project.files['scena.css']).toBeTruthy();
+          expect(project.files['index.html']).toMatch(/href="scena.css"[\s\S]*href="styles.css"/);
+        }
         expect(project.files['index.html']).toContain('href="styles.css"');
       }
       expect(project).not.toHaveProperty('html');
