@@ -50,6 +50,14 @@ const codeLine = (needle, label, pattern = needle.replace(/\./g, '\\.')) => [
   { file: 'index.php', flags: 'm', pattern: `^[ \\t]*(?!//)[^\\n]*${pattern}` },
 ];
 
+// Pair source checks for the mixed template with checks of the rendered rows.
+const templateLoop = (kind, tag) => [
+  'sourceMatches', `Otwórz ${kind} z dwukropkiem. W <${tag}> wypisz wartość z PHP, a po wierszu wstaw <?php end${kind}; ?>.`,
+  { file: 'index.php', flags: 'i', pattern: String.raw`<\?php\s+${kind}\s*\([^?]*\)\s*:\s*\?>[\s\S]*?<${tag}\b[^>]*>\s*[^<]*<\?(?:=|php\s+echo\b)[^?]*\$\w+[^?]*\?>[\s\S]*?<\?php\s+end${kind}\s*;` },
+];
+const rowChecks = (values, rows, cell) => values.map((value, i) =>
+  text(`${rows}:nth-child(${i + 1})${i === values.length - 1 ? ':last-child' : ''}${cell}`, String(value)));
+
 const nameSetup = "$name = 'Ala';";
 const nameCard = '      <h1><?= e($name) ?></h1>';
 const bioCard = nameCard + '\n      <p id="bio"><?= e($bio) ?></p>';
@@ -1563,8 +1571,8 @@ export const phpProfileExercises = {
     {
       suffix: 'guided',
       title: 'Pętla for',
-      prompt: 'Pętlą `for` wygeneruj w `<ul id="result">` trzy `<li>`: „Krok 1”, „Krok 2”, „Krok 3” — tekst z `$i`, nie na sztywno.',
-      starter: profilePage('// TODO: pętla for wypisuje <li>Krok $i</li>', '      <ul id="result">\n        <?php // TODO: for ($i = 1; …) echo "<li>Krok $i</li>" ?>\n      </ul>'),
+      prompt: 'Użyj zapisu z dwukropkiem i endfor. Pętlą `for` wygeneruj w `<ul id="result">` trzy `<li>`: „Krok 1”, „Krok 2”, „Krok 3” — tekst z `$i`, nie na sztywno.',
+      starter: profilePage('', '      <ul id="result">\n        <?php // TODO: zacznij pętlę od 1 ?>\n          <li>Krok <?= 1 ?></li>\n        <?php // TODO: zakończ pętlę ?>\n      </ul>'),
       solution: profilePage('', '      <ul id="result">\n        <?php for ($i = 1; $i <= 3; $i++): ?>\n          <li>Krok <?= $i ?></li>\n        <?php endfor; ?>\n      </ul>'),
       steps: [
         'Zacznij od 1. Zapisz na kartce, przy jakiej wartości warunek ma po raz pierwszy zwrócić fałsz.',
@@ -1572,9 +1580,12 @@ export const phpProfileExercises = {
         'Po wyjściu z pętli sprawdź liczbę wierszy. Co zmieni zamiana <= na <?',
       ],
       checks: [
+        templateLoop('for', 'li'),
         codeLine('for', 'Użyj pętli `for` (nie w komentarzu).', 'for\\s*\\('),
         ['elementExists', 'Lista ma trzeci element <li>.', { selector: '#result li:nth-child(3)' }],
-        text('#result li:nth-child(3)', 'Krok 3'),
+        text('#result > li:first-child', 'Krok 1'),
+        text('#result > li:nth-child(2)', 'Krok 2'),
+        text('#result > li:nth-child(3):last-child', 'Krok 3'),
         notHandLiteral('<li>Krok 3<', 'Kroki mają pochodzić z pętli — nie ze stałych <li>.'),
       ],
     },
@@ -1613,45 +1624,79 @@ export const phpProfileExercises = {
       suffix: 'guided',
       title: 'Tablica i foreach',
       prompt: 'Ustaw `$skills = [\'HTML\', \'CSS\', \'PHP\']` i pętlą `foreach` wypisz `<li>` dla każdej umiejętności w `<ul id="result">`.',
-      starter: profilePage('$skills = [];\n// TODO: uzupełnij tablicę i przejdź po niej foreach', '      <ul id="result">\n        <?php // TODO: foreach ($skills as $skill) ?>\n      </ul>'),
+      starter: pageE('$skills = [];\n// TODO: wpisz trzy umiejętności', '      <ul id="result">\n        <?php // TODO: otwórz pętlę ?>\n          <li><!-- TODO: wypisz jedną wartość --></li>\n        <?php // TODO: zamknij pętlę ?>\n      </ul>'),
       solution: pageE('$skills = [\'HTML\', \'CSS\', \'PHP\'];', '      <ul id="result">\n        <?php foreach ($skills as $skill): ?>\n          <li><?= e($skill) ?></li>\n        <?php endforeach; ?>\n      </ul>'),
       steps: [
         'Uzupełnij `$skills` trzema elementami.',
-        'Napisz `foreach ($skills as $skill):` z `endforeach`.',
-        'W środku `<li><?= e($skill) ?></li>`.',
+        'Przed li otwórz foreach z dwukropkiem. Po li wróć do PHP i zakończ pętlę przez endforeach ze średnikiem.',
+        'W li wypisz bieżącą umiejętność przez <?= … ?>. Użyj funkcji e() z początku pliku. Zmień drugą wartość i zobacz, który wiersz się zmieni.',
       ],
       checks: [
+        templateLoop('foreach', 'li'),
         codeLine('$skills', 'Zdefiniuj tablicę `$skills` z 3 elementami.', '\\$skills\\s*=\\s*\\['),
         codeLine('foreach', 'Przejdź po tablicy przez `foreach`.', 'foreach\\s*\\('),
         ['elementExists', 'Lista ma trzeci element <li>.', { selector: '#result li:nth-child(3)' }],
-        text('#result li:nth-child(2)', 'CSS'),
+        text('#result > li:first-child', 'HTML'),
+        text('#result > li:nth-child(2)', 'CSS'),
+        text('#result > li:nth-child(3):last-child', 'PHP'),
         notHandLiteral('<li>CSS<', 'Elementy mają pochodzić z foreach — nie ze stałych <li>.'),
       ],
     },
     {
       suffix: 'modified',
-      title: 'Średnia ocen',
-      prompt: 'Zamiast wypisywać każdą ocenę, policz średnią: `$scores = [4, 6, 8, 10]` — zsumuj elementy (akumulator albo `array_sum`) i podziel przez `count($scores)`. Wynik „Średnia: 7” wypisz w `#result`.',
-      starter: pageE('$scores = [4, 6, 8, 10];\n// TODO: $avg = suma / count($scores)', '      <p id="result">Średnia: <?php // TODO: $avg ?></p>'),
-      solution: pageE('$scores = [4, 6, 8, 10];\n$sum = 0;\nforeach ($scores as $score) {\n  $sum += $score;\n}\n$avg = $sum / count($scores);', '      <p id="result">Średnia: <?= e($avg) ?></p>'),
+      title: 'Jedna lista i średnia',
+      prompt: 'Uruchom starter. Dlaczego każda ocena ma osobną listę? Przenieś znaczniki ol poza foreach. Zachowaj składnię z dwukropkiem i endforeach. W każdym obrocie dodaj ocenę do sumy i pokaż ją w li. Po pętli podziel sumę przez count($scores) i raz wypisz „Średnia: 7” w #result.',
+      starter: profilePage('$scores = [4, 6, 8, 10];\n$sum = 0;', `      <?php foreach ($scores as $score): ?>
+        <ol>
+          <li><?= $score ?></li>
+        </ol>
+        <?php // TODO: dodaj ocenę do sumy ?>
+      <?php endforeach; ?>
+      <p id="result">Średnia: <?php // TODO: oblicz średnią ?></p>`),
+      solution: profilePage('$scores = [4, 6, 8, 10];\n$sum = 0;', `      <ol>
+        <?php foreach ($scores as $score): ?>
+          <li><?= $score ?></li>
+          <?php $sum += $score; ?>
+        <?php endforeach; ?>
+      </ol>
+      <p id="result">Średnia: <?= $sum / count($scores) ?></p>`),
       checks: [
+        templateLoop('foreach', 'li'),
+        ...rowChecks([4, 6, 8, 10], 'ol:only-of-type > li', ''),
         codeLine('count(', 'Licznik dzielenia to `count($scores)`.', 'count\\('),
-        codeLine('$sum', 'Zbierz sumę elementów (`+=` lub `array_sum`).', '\\+=|array_sum'),
-        text('#result', 'Średnia: 7'),
+        codeLine('$sum', 'W pętli dodawaj ocenę do sumy.', '\\+=|\\$sum\\s*=\\s*\\$sum\\s*\\+'),
+        text('ol ~ #result', 'Średnia: 7'),
         notHandLiteral('>Średnia: 7<', 'Średnią ma wyliczyć kod — nie stały tekst.'),
       ],
     },
     {
       suffix: 'independent',
-      title: 'Najwyższy wynik',
-      prompt: 'Dla `$scores = [4, 9, 7, 2]` znajdź najwyższy wynik **pętlą**: zacznij od `$max = $scores[0]`, a w `foreach` podbijaj go, gdy `$score > $max`. Wypisz „Najlepszy: 9” w `#result` — bez wbudowanego `max()`.',
-      starter: pageE('$scores = [4, 9, 7, 2];\n// TODO: $max przez foreach i porównanie >', '      <p id="result">Najlepszy: <?php // TODO: $max ?></p>'),
-      solution: pageE('$scores = [4, 9, 7, 2];\n$max = $scores[0];\nforeach ($scores as $score) {\n  if ($score > $max) {\n    $max = $score;\n  }\n}', '      <p id="result">Najlepszy: <?= e($max) ?></p>'),
+      title: 'Tabela wyników i rekord',
+      prompt: 'Zamień listę na tabelę. W tbody napisz pętlę foreach z dwukropkiem i endforeach. Dla każdej liczby dodaj jeden tr z komórką td i bieżącym wynikiem. Zacznij od $max = $scores[0]. Jeśli $score > $max, zapamiętaj nowy rekord. Pod tabelą wypisz raz „Najlepszy: 9” w #result. Nie używaj max().',
+      starter: profilePage('$scores = [4, 9, 7, 2];\n// TODO: ustaw pierwszy rekord', `      <table>
+        <thead><tr><th>Wynik</th></tr></thead>
+        <tbody>
+          <!-- TODO: wygeneruj wiersze -->
+        </tbody>
+      </table>
+      <p id="result">Najlepszy: </p>`),
+      solution: profilePage('$scores = [4, 9, 7, 2];\n$max = $scores[0];', `      <table>
+        <thead><tr><th>Wynik</th></tr></thead>
+        <tbody>
+          <?php foreach ($scores as $score): ?>
+            <?php if ($score > $max) { $max = $score; } ?>
+            <tr><td><?= $score ?></td></tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+      <p id="result">Najlepszy: <?= $max ?></p>`),
       checks: [
         codeLine('foreach', 'Przejdź po wynikach pętlą `foreach`.', 'foreach\\s*\\('),
+        templateLoop('foreach', 'td'),
+        ...rowChecks([4, 9, 7, 2], 'table:only-of-type > tbody:only-of-type > tr', ' > td:only-child'),
         codeLine('>', 'Podbijaj `$max` porównaniem `$score > $max`.', '\\$score\\s*>\\s*\\$max|\\$max\\s*<\\s*\\$score'),
         notHandLiteral('max\\s*\\(', 'Nie używaj wbudowanego `max()` — to zadanie o algorytmie.'),
-        text('#result', 'Najlepszy: 9'),
+        text('table ~ #result', 'Najlepszy: 9'),
         notHandLiteral('>Najlepszy: 9<', 'Wynik ma wyjść z porównań — nie ze stałego tekstu.'),
       ],
     },

@@ -107,7 +107,7 @@ export function lessonBridge(lesson) {
 }
 
 const loops = [
-  ['Granica pętli','Śledź licznik przed każdym obrotem.', 'for ($i = 2; $i < 5; $i++) { echo $i; }', 'Co wypisze ten kod?', '234', '2345', 'Dla 5 warunek jest już fałszywy. Zmień < na <= i policz ponownie.'],
+  ['Granica pętli','Śledź licznik i sprawdź, gdzie zaczyna się lista.', '<ul>\n  <?php for ($i = 2; $i < 5; $i++): ?>\n    <li><?= $i ?></li>\n  <?php endfor; ?>\n</ul>', 'Co zobaczysz w przeglądarce?', 'Jedną listę z liczbami 2, 3, 4', 'Trzy listy po jednej liczbie', 'Tylko li znajduje się w pętli. Dla 5 warunek jest już fałszywy.'],
   ['Pamięć pętli','Prześledź dwie zmienne osobno.', '$s = 1;\nfor ($i = 2; $i <= 4; $i++) { $s += $i; }', 'Ile wynosi $s po drugim obrocie?', '6', '10', 'Licznik przyjął 2 i 3. Suma przeszła z 1 na 3, potem na 6. Wartość 10 pojawi się dopiero po trzecim obrocie.'],
   ['Pierwsze dopasowanie','Sprawdź, czy kolejność ma znaczenie.', '$i = 12;\nif ($i % 3 === 0) echo "A";\nelseif ($i % 6 === 0) echo "B";', 'Co wypisze PHP, jeśli oba warunki są prawdziwe?', 'A', 'AB', 'Po pierwszym trafieniu PHP pomija elseif. Zamień warunki miejscami i przewidź wynik.'],
 ];

@@ -1,3 +1,4 @@
+import PhpTemplateLab from './PhpTemplateLab.jsx';
 import SelectorLab from './SelectorLab.jsx';
 import StyleComparison from './StyleComparison.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -152,6 +153,7 @@ export default function LessonPilot({
       ))}
     </nav>
 
+    {taskIndex === 0 && ["php-loops", "php-arrays-foreach"].includes(lesson.id) && <PhpTemplateLab key={lesson.id} kind={lesson.id === "php-loops" ? "for" : "foreach"} />}
     {["css-selectors", "css-gd-menu-selectors"].includes(lesson.id) && <SelectorLab key={`selector-${activeTask.id}`} track={lesson.track} step={taskIndex} />}
     {lesson.track === 'css-gd' && <StyleComparison key={`compare-${activeTask.id}`} order={lesson.order - 1000}
       mode={activeTask.mode} title={learning.title} text={<Terms text={learning.text} />} />}

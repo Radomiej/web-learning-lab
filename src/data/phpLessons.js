@@ -86,10 +86,10 @@ const definitions = [
     taskPrefix: 'php-05',
     title: 'Tablice i foreach',
     summary: 'Przechowuj kolekcję danych i wyświetl każdy element.',
-    focus: 'tablica, foreach, as i elementy li',
+    focus: 'tablica, foreach, as, lista i wiersze tabeli',
     file: 'index.php',
     token: 'foreach',
-    objectives: ['Utwórz tablicę wartości.', 'Przejdź po niej przez `foreach` i wygeneruj listę.'],
+    objectives: ['Utwórz tablicę wartości.', 'Zbuduj listę i tabelę przez `foreach`. Wypisz podsumowanie po pętli.'],
     theory: ['Tablica przechowuje wiele wartości w jednej zmiennej.', '`foreach` pobiera kolejne elementy kolekcji i pozwala wyrenderować je bez ręcznego powtarzania markup-u.'],
   },
   {

@@ -1,0 +1,18 @@
+.php-template {margin:16px 0;line-height:1.55;overflow-wrap:anywhere}
+.php-template h2 {font-size:21px}
+.php-template .pt-controls {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.php-template :is(button,select) {border:1px solid #aac2d0;background:white;color:#114056;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+.php-template :is(button[aria-pressed=true],button:not([aria-pressed]):enabled:last-of-type) {background:#056965;color:white;border-color:#056965}
+.php-template button:disabled {color:#687986;background:#f0f4f7;cursor:default}
+.php-template :focus-visible {outline:3px solid #da7716;outline-offset:2px}
+.php-template a,.php-template summary {color:#066764;font-weight:650;cursor:pointer}
+.php-template .pt-panes {display:grid;grid-template-columns:1.55fr 1fr;gap:10px}
+.pt-panes>div {min-width:0;background:#112b40;color:#eff8ff;border-radius:12px;padding:12px 0}
+.pt-panes strong {display:block;padding:0 12px 10px;color:#a6d9fc;font-size:14px}
+.pt-panes pre {margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.65 ui-monospace,monospace}
+.pt-panes code {display:block;padding:2px 12px;color:inherit;font:inherit}
+.pt-panes .pt-repeat,.pt-panes .pt-new {background:#125650;color:#d2fff1;box-shadow:inset 4px 0 #53debc}
+.php-template [role=status] {background:#ebf7f5;color:#134840;padding:12px;border-radius:8px}
+@container(max-width:720px){.php-template .pt-panes {grid-template-columns:1fr}}
+.pt-panes pre,.pt-panes code {max-width:100%;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+@media(max-width:480px){.pt-panes pre,.pt-panes code {font-size:13px}}
