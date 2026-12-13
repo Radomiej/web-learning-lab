@@ -62,7 +62,10 @@ describe('CSS GD lessons 1001–1006', () => {
   it('ships ready HTML and a CSS workspace in every starter and solution', () => {
     for (const task of allTasks) {
       expect(task.starter.files['index.html'], `${task.id} starter html`).toContain('class=');
-      expect(task.starter.files['styles.css'], `${task.id} starter css`).toContain('@font-face');
+      expect(task.starter.files['scena.css'], task.id).toContain('@font-face');
+      expect(task.starter.files['styles.css'], task.id).toContain('TODO');
+      expect(task.starter.files['index.html']).toBe(task.solution.files['index.html']);
+      expect(task.starter.files['scena.css']).toBe(task.solution.files['scena.css']);
       const countRules = (source) => (source.match(/\{/g) || []).length;
       expect(countRules(task.solution.files['styles.css']), `${task.id} solution css`)
         .toBeGreaterThanOrEqual(countRules(task.starter.files['styles.css']));

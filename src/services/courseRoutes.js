@@ -8,5 +8,5 @@ export function createCourseRoutes(lessons,{topics=lesson=>[lesson.track]}={}){
 export function resolveCourseRoute(routes,hash){
  if(!hash?.startsWith('#/'))return null;
  let path;try{path=decodeURIComponent(hash).replace(/\/$/,'');}catch{return null;}
- return routes.find(route=>route.hash===path)||routes.find(route=>route.hash.startsWith(path+'/'))||null;
+ return routes.find(route=>route.hash===path)||routes.find(route=>route.lesson.track==='css' && route.task.mode==='independent' && route.hash.replace('/3-', '/2-')===path)||routes.find(route=>route.hash.startsWith(path+'/'))||null;
 }

@@ -256,6 +256,34 @@
         {
           "name": "destroy",
           "description": "Usuwa obiekt i uruchamia onDestroy() jego komponentów."
+        },
+        {
+          "name": "nearby",
+          "description": "JS. player.nearby(\"enemy\", 180) zwraca aktywne obiekty z tagiem enemy do 180 px od środka gracza. Pomija gracza. Nie wymaga collidera.",
+          "languages": [
+            "JavaScript"
+          ]
+        },
+        {
+          "name": "nearest",
+          "description": "JS. const enemy = player.nearest(\"enemy\", 180) zwraca najbliższy cel lub null. Przy remisie wygrywa niższe id. Opcjonalny trzeci argument filtruje cele.",
+          "languages": [
+            "JavaScript"
+          ]
+        },
+        {
+          "name": "directionTo",
+          "description": "JS. if (enemy) { const dir = player.directionTo(enemy); } Wektor ma długość 1 lub 0 przy identycznej pozycji.",
+          "languages": [
+            "JavaScript"
+          ]
+        },
+        {
+          "name": "shootRadial",
+          "description": "JS. player.shootRadial(8, { radius: 24, speed: 200 }) tworzy równomiernie rozstawione strzały. Zwraca listę obiektów. Opcje dodatkowe: angle w radianach, texture, lifetime w sekundach.",
+          "languages": [
+            "JavaScript"
+          ]
         }
       ]
     },
@@ -2706,6 +2734,31 @@
         {
           "name": "onCancel",
           "description": null
+        }
+      ]
+    },
+    {
+      "name": "Pathfinder2D",
+      "category": "Ruch i sekwencje",
+      "signature": "new Pathfinder2D(map, blocked = [])",
+      "description": "JS. Najkrótsza trasa po czterech sąsiadach. Ustaw kafle przez setTile lub generate. Podaj tekstury niedostępne. moveTo prowadzi do środka pola celu w pikselach i wymaga kontrolera oraz collidera.",
+      "example": "const nav = player.addComponent(new GameLab.Pathfinder2D(map, [GameLab.Assets.STONE]));\nnav.moveTo(144, 80, 90);",
+      "kind": "Constructor",
+      "languages": [
+        "JavaScript"
+      ],
+      "members": [
+        {
+          "name": "findPath",
+          "description": "findPath(x, y, targetX, targetY) przyjmuje piksele i zwraca środki pól od startu do celu lub [] bez drogi. Limit 16384 pól."
+        },
+        {
+          "name": "moveTo",
+          "description": "moveTo(x, y, speed) zwraca false, gdy nie ma przejścia. Po zmianie kafla oblicza trasę ponownie."
+        },
+        {
+          "name": "stop",
+          "description": "Zatrzymuje kontroler i usuwa trasę."
         }
       ]
     }

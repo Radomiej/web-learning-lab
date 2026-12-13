@@ -1,3 +1,4 @@
+import {coursePractice} from './coursePractice.js';
 import { phpTaskLearning } from './phpTaskLearning.js';
 import { htmlTaskLearning } from './htmlTaskLearning.js';
 import { htmlGdTaskLearning } from './htmlGdTaskLearning.js';
@@ -10,5 +11,5 @@ import { layoutTaskLearning } from './layoutTaskLearning.js';
 const taskLearning = { ...phpTaskLearning, ...htmlTaskLearning, ...htmlGdTaskLearning, ...cssGdTaskLearning, ...gameDevTaskLearning, ...layoutTaskLearning };
 
 export function taskLearningFor(taskId) {
-  return taskLearning[taskId];
+  return coursePractice(taskId, taskLearning[taskId]);
 }

@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import PreviewInspector from './PreviewInspector.jsx';
 
-test('keeps one iframe element while replacing the preview document', () => {
+test('replaces the stale iframe when a new preview generation arrives', () => {
   const { rerender } = render(
     <PreviewInspector previewDocument="<main>one</main>" previewKey={1} />,
   );
@@ -10,7 +10,8 @@ test('keeps one iframe element while replacing the preview document', () => {
 
   rerender(<PreviewInspector previewDocument="<main>two</main>" previewKey={2} />);
 
-  expect(screen.getByTitle('Podgląd strony ucznia')).toBe(firstFrame);
+  expect(firstFrame).not.toBeInTheDocument();
+  expect(screen.getByTitle('Podgląd strony ucznia').srcdoc).toContain('<main>two</main>');
 });
 
 test('exposes an accessible auto-preview toggle', async () => {

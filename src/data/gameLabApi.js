@@ -6,6 +6,7 @@ const api = (name, category, signature, description, example, kind = 'Class') =>
 });
 
 export const gameLabApi = [
+  {...api('Pathfinder2D','Ruch i sekwencje','new Pathfinder2D(map, blocked = [])','JS. Najkrótsza trasa po czterech sąsiadach. Ustaw kafle przez setTile lub generate. Podaj tekstury niedostępne. moveTo prowadzi do środka pola celu w pikselach i wymaga kontrolera oraz collidera.','const nav = player.addComponent(new GameLab.Pathfinder2D(map, [GameLab.Assets.STONE]));\nnav.moveTo(144, 80, 90);','Constructor'), languages:['JavaScript']},
   api("SplinePath","Ruch i sekwencje","SplinePath.cubic(a,b,c,d)","Niezmienna ścieżka w świecie: łamana, kwadratowy/sześcienny Bézier albo okrąg. getPoint(t) używa t w [0,1], getPointAtDistance(d) odległości w px. Krzywe mają przybliżoną długość z 256 odcinków.","const path = GameLab.SplinePath.circle(320,240,100);"),
   api("PathFollower","Ruch i sekwencje","new PathFollower(path, speed)","Komponent prowadzący obiekt po SplinePath z prędkością px/s. mode: once, loop, ping-pong; rotateToPath ustawia obrót. WORLD, więc pauza zatrzymuje ruch. Ustawia transform bez rozwiązywania kolizji.","object.addComponent(new GameLab.PathFollower(path,120));"),
   api("ActionSequence","Ruch i sekwencje","new ActionSequence()","Jedna sekwencja koordynuje wiele GameObjectów. call(action) uruchamia funkcję, delay(seconds) czeka; play od początku, cancel zatrzymuje przyszłe kroki. onCancel służy do anulowania tweenów i odblokowania sterowania. Max 64 kroki, czas WORLD.","const seq = object.addComponent(new GameLab.ActionSequence());\nseq.call(() => firstAction()).delay(.2).call(() => secondAction()).play();"),
@@ -79,7 +80,8 @@ export const gameLabMembers = {
   NinePatch: ['width','height','texture','border','space','layer','order'],
   FloatingText: ['text','fontSize','color','space','layer','order','remainingLifetime','speedY'],
   Game: ['query','findAll','getObjectsInLayer','getPointerWorldPosition','canvas', 'input', 'time', 'physics', 'random', 'audio', 'background', 'createObject', 'find', 'getObjects', 'getObjectsWith', 'getObjectsWithTag', 'pause', 'resume', 'isPaused', 'getCameraView', 'setWorldBounds', 'clearWorldBounds', 'getViewportWidth', 'getViewportHeight', 'onCreate', 'onUpdate', 'onDrawUI', 'onDestroy'],
-  GameObject: ['id', 'name', 'game', 'transform', 'active', 'destroyed', 'setPosition', 'setActive', 'addComponent', 'getComponent', 'getComponents', 'requireComponent', 'hasComponent', 'removeComponent', 'removeComponents', 'onComponentChange', 'addTag', 'removeTag', 'hasTag', 'getTags', 'destroy'],
+  Pathfinder2D: ['findPath','moveTo','stop'],
+  GameObject: ['nearby','nearest','directionTo','shootRadial','id', 'name', 'game', 'transform', 'active', 'destroyed', 'setPosition', 'setActive', 'addComponent', 'getComponent', 'getComponents', 'requireComponent', 'hasComponent', 'removeComponent', 'removeComponents', 'onComponentChange', 'addTag', 'removeTag', 'hasTag', 'getTags', 'destroy'],
   Component: ['game', 'getGame', 'gameObject', 'transform', 'enabled', 'setEnabled', 'updateMode', 'onCreate', 'onUpdate', 'onLateUpdate', 'onEnable', 'onDisable', 'onDrawBackground', 'onDrawUI', 'onDestroy', 'onCollision', 'onTrigger', 'onComponentChange', 'getComponent', 'getComponents', 'requireComponent', 'hasComponent', 'removeComponents'],
   Transform: ['x', 'y', 'rotation', 'scale', 'visualOffset'],
   InputManager: ['isKeyDown', 'isKeyPressed', 'isKeyReleased', 'consumeKey', 'getPointerPosition', 'isMouseDown', 'isMousePressed', 'isMouseReleased', 'consumeMouse', 'MOUSE_LEFT', 'MOUSE_MIDDLE', 'MOUSE_RIGHT', 'MOUSE_BACK', 'MOUSE_FORWARD'],
@@ -124,6 +126,13 @@ export const gameLabMembers = {
 };
 
 export const gameLabMemberDocs = {
+  'GameObject.nearby': 'JS. player.nearby("enemy", 180) zwraca aktywne obiekty z tagiem enemy do 180 px od środka gracza. Pomija gracza. Nie wymaga collidera.',
+  'GameObject.nearest': 'JS. const enemy = player.nearest("enemy", 180) zwraca najbliższy cel lub null. Przy remisie wygrywa niższe id. Opcjonalny trzeci argument filtruje cele.',
+  'GameObject.directionTo': 'JS. if (enemy) { const dir = player.directionTo(enemy); } Wektor ma długość 1 lub 0 przy identycznej pozycji.',
+  'GameObject.shootRadial': 'JS. player.shootRadial(8, { radius: 24, speed: 200 }) tworzy równomiernie rozstawione strzały. Zwraca listę obiektów. Opcje dodatkowe: angle w radianach, texture, lifetime w sekundach.',
+  'Pathfinder2D.findPath': 'findPath(x, y, targetX, targetY) przyjmuje piksele i zwraca środki pól od startu do celu lub [] bez drogi. Limit 16384 pól.',
+  'Pathfinder2D.moveTo': 'moveTo(x, y, speed) zwraca false, gdy nie ma przejścia. Po zmianie kafla oblicza trasę ponownie.',
+  'Pathfinder2D.stop': 'Zatrzymuje kontroler i usuwa trasę.',
   anyTag: 'anyTag(...tags) dopuszcza dowolny z podanych tagów (OR). tagged nadal wymaga wszystkich tagów (AND). Puste anyTag nie dodaje filtra.',
   withoutTag: 'withoutTag(...tags) wyklucza obiekty mające którykolwiek z tagów (NOT). Można łączyć z named, tagged, with i onLayers.',
   drawLine: 'drawLine(x1,y1,x2,y2,color,width=2): odcinek o dodatniej grubości. Działa na istniejącym protokole prostokąta, respektuje kamerę; zerowa długość niczego nie rysuje.',
@@ -266,7 +275,7 @@ export const gameLabAssetGroups = [
 // Components students attach with object.addComponent(new GameLab.X()).
 // Names refer to entries in gameLabApi — the guide renders their signatures.
 export const gameLabComponentGroups = [
-  {label:'Ruch i sekwencje',hint:'Ścieżka określa trasę, sekwencja kolejność akcji wielu obiektów.',names:['PathFollower','ActionSequence']},
+  {label:'Ruch i sekwencje',hint:'Ścieżka określa trasę, sekwencja kolejność akcji wielu obiektów.',names:['Pathfinder2D','PathFollower','ActionSequence']},
   { label: 'Wygląd i tekst', hint: 'Co widać na ekranie i gdzie.', names: ['Sprite', 'ShapeRenderer', 'TextRenderer', 'TileMap', 'ControlsHint'] },
   { label: 'Ruch postaci', hint: 'Prędkość w px/s ustawiana na klatkę.', names: ['CharacterController2D', 'TopDownCharacterController2D', 'PlatformerCharacterController2D'] },
   { label: 'Kolizje i pociski', hint: 'Fizyczny kontakt, obszary i trafienia.', names: ['Collider2D', 'CircleCollider2D', 'Projectile2D'] },

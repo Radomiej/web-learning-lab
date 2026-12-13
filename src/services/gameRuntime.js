@@ -200,9 +200,9 @@ export function createGameLab(environment = {}, shared = { Assets, assetManifest
       finite(tileSize, 'Rozmiar kafelka');
       if (tileSize < 8) throw new Error('Kafelek TileMap musi mieć co najmniej 8 px.');
       this.texture = texture; this.tileSize = tileSize; this.layer = -100; this.order = 0;
-      this.cells = null;
+      this.cells = null; this.revision = 0;
     }
-    setTile(column, row, texture) { (this.cells ||= new Map()).set(`${Math.trunc(column)},${Math.trunc(row)}`, tileTexture(texture)); return this; }
+    setTile(column, row, texture) { (this.cells ||= new Map()).set(`${Math.trunc(column)},${Math.trunc(row)}`, tileTexture(texture)); this.revision++; return this; }
     getTile(column, row) { return this.cells?.get(`${Math.trunc(column)},${Math.trunc(row)}`) ?? null; }
     tileAt(x, y) { return this.getTile(Math.floor(x / this.tileSize), Math.floor(y / this.tileSize)); }
     generate(width, height, seed = 0, ...layers) {
@@ -213,6 +213,82 @@ export function createGameLab(environment = {}, shared = { Assets, assetManifest
         this.setTile(column, row, layers[Math.min(layers.length - 1, Math.floor(n * layers.length))]);
       }
       return this;
+    }
+  }
+  // Four neighbours, equal cost. Only explicit cells belong to the walkable map.
+  class Pathfinder2D extends Component {
+    constructor(map, blocked = []) {
+      super();
+      if (!(map instanceof TileMap) || !Array.isArray(blocked)) throw new Error('Podaj TileMap i tablicę zablokowanych tekstur.');
+      this.map = map;
+      this.blocked = new Set(blocked.map(tileTexture));
+      this.route = [];
+      this.goal = null;
+    }
+    findPath(fromX, fromY, toX, toY) {
+      const size = this.map.tileSize;
+      const coords = [fromX, fromY, toX, toY].map(n => Math.floor(finite(n, 'Pozycja') / size));
+      if (!coords.every(Number.isSafeInteger)) throw new Error('Pozycja poza zakresem mapy.');
+      const [x, y, tx, ty] = coords;
+      const open = (i,j) => {
+        const texture = this.map.getTile(i,j);
+        return texture !== null && !this.blocked.has(texture);
+      };
+      if (!open(x,y) || !open(tx,ty)) return [];
+      const queue = [{x,y,parent:null}], seen = new Set([x + ',' + y]);
+      const offsets = [[1,0],[0,1],[-1,0],[0,-1]];
+      for (let head = 0; head < queue.length; head++) {
+        const node = queue[head];
+        if (node.x === tx && node.y === ty) {
+          const points = [];
+          for (let p = node; p; p = p.parent) points.push(new Vector2((p.x+.5)*size,(p.y+.5)*size));
+          return points.reverse();
+        }
+        for (const [dx,dy] of offsets) {
+          const x = node.x + dx, y = node.y + dy, key = x + ',' + y;
+          if (seen.has(key) || !open(x,y)) continue;
+          if (seen.size >= 16384) throw new Error('Trasa przekracza limit 16384 pól.');
+          seen.add(key);
+          queue.push({x,y,parent:node});
+        }
+      }
+      return [];
+    }
+    moveTo(x, y, speed = 100) {
+      if (finite(speed, 'Prędkość') <= 0) throw new Error('Prędkość musi być dodatnia.');
+      this.requireComponent(Collider2D);
+      this.requireComponent(CharacterController2D);
+      this.stop();
+      this.route = this.findPath(this.transform.x, this.transform.y, x, y);
+      if (!this.route.length) return false;
+      this.goal = {x,y,speed,revision:this.map.revision};
+      this.next = 0;
+      return true;
+    }
+    stop() {
+      this.goal = null;
+      this.route = [];
+      const controller = this.getComponent(CharacterController2D);
+      if (controller) Object.assign(controller.velocity, {x:0,y:0});
+    }
+    onDisable() { if (this.goal) this.stop(); }
+    onDestroy() { if (this.goal) this.stop(); }
+    onUpdate(dt) {
+      if (!this.goal || !dt) return;
+      const {x,y,speed,revision} = this.goal;
+      if (revision !== this.map.revision && !this.moveTo(x,y,speed)) return;
+      const controller = this.requireComponent(CharacterController2D);
+      while (this.next < this.route.length) {
+        const point = this.route[this.next];
+        const dx = point.x - this.transform.x, dy = point.y - this.transform.y;
+        const distance = Math.hypot(dx,dy);
+        if (distance > 1e-6) {
+          controller.move(dx,dy,Math.min(speed,distance/dt));
+          return;
+        }
+        this.next++;
+      }
+      this.stop();
     }
   }
   class SpriteAnimator extends Component {
@@ -362,6 +438,44 @@ export function createGameLab(environment = {}, shared = { Assets, assetManifest
     }
   }
   class GameObject {
+    nearby(tag, radius) { return this.scanTagged(tag, radius, false); }
+    nearest(tag, radius, accept) { return this.scanTagged(tag, radius, true, accept); }
+    scanTagged(tag, radius, single, accept) {
+      if (typeof tag !== 'string' || !tag.trim() || finite(radius, 'Promień') < 0) throw new Error('Podaj tag i nieujemny promień.');
+      const matches = single ? null : [];
+      let closest = null, limit = radius * radius;
+      for (const other of this.game.tagIndex.get(tag) ?? []) {
+        if (other === this || !other.active || other.destroyed) continue;
+        const dx = other.transform.x - this.transform.x, dy = other.transform.y - this.transform.y;
+        const distance = dx*dx + dy*dy;
+        if (distance > limit || (accept && !accept(other))) continue;
+        if (!single) matches.push(other);
+        else if (!closest || distance < limit || other.id < closest.id) {
+          closest = other;
+          limit = distance;
+        }
+      }
+      return single ? closest : matches;
+    }
+    directionTo(target) {
+      if (!(target instanceof GameObject) || target.game !== this.game || target.destroyed) throw new Error('Podaj istniejący cel z tej sceny.');
+      return new Vector2(target.transform.x-this.transform.x, target.transform.y-this.transform.y).normalized();
+    }
+    shootRadial(count = 8, {radius = 20, speed = 240, lifetime = 2, texture = Assets.ARROW, angle = 0} = {}) {
+      if (!Number.isInteger(count) || count < 1 || count > 128 || this.game.objects.length + count > 10000 ||
+          ![radius,speed,lifetime,angle].every(Number.isFinite) || radius < 0 || speed < 0 || lifetime <= 0 || this.destroyed)
+        throw new Error('Sprawdź liczbę strzał (1–128), miejsce w scenie, promień, czas i prędkość.');
+      tileTexture(texture);
+      return Array.from({length:count}, (_,i) => {
+        const rotation = angle + i * 2 * Math.PI / count;
+        const dx = Math.cos(rotation), dy = Math.sin(rotation);
+        const shot = this.game.createObject('Arrow').setPosition(this.transform.x + radius*dx, this.transform.y + radius*dy);
+        shot.transform.rotation = rotation;
+        shot.addComponent(new Sprite(texture, 24, 24));
+        shot.addComponent(new Projectile2D(dx,dy,speed,lifetime,this));
+        return shot;
+      });
+    }
     setActive(value) { this.active=Boolean(value);if(!this.active)for(const b of this.getComponents(Button))b.blur();return this; }
     constructor(game, name) { this.game = game; this.id = game.nextObjectId++; this.name = name; this.transform = new Transform(()=>game.spatialRevision++); let active=true;Object.defineProperty(this,'active',{enumerable:true,get:()=>active,set:value=>{if(active!==Boolean(value)){active=Boolean(value);game.spatialRevision++;for(const c of this.components)if(c.created&&!c.destroyed&&c.enabled)value?c.onEnable():c.onDisable();}}});this.destroyed = false; this.components = []; this.listeners = new Set(); }
     setPosition(x, y) { this.transform.x = finite(x, 'Pozycja x'); this.transform.y = finite(y, 'Pozycja y'); return this; }
@@ -392,7 +506,7 @@ export function createGameLab(environment = {}, shared = { Assets, assetManifest
       for(const tag of this.getTags())this.removeTag(tag);this.listeners.clear();
     }
   }
-  const componentNames = new Map([[NinePatch,'NinePatch'],[FloatingText,'FloatingText'],
+  const componentNames = new Map([[CircleCollider2D,'CircleCollider2D'],[Projectile2D,'Projectile2D'],[Pathfinder2D,'Pathfinder2D'],[NinePatch,'NinePatch'],[FloatingText,'FloatingText'],
     [ShapeRenderer, 'ShapeRenderer'], [Sprite, 'Sprite'], [SpriteAnimator, 'SpriteAnimator'], [TextRenderer, 'TextRenderer'], [ControlsHint, 'ControlsHint'], [Camera2D, 'Camera2D'], [TileMap, 'TileMap'], [Collider2D, 'Collider2D'],
     [CharacterController2D, 'CharacterController2D'],
   ]);
@@ -956,7 +1070,7 @@ export function createGameLab(environment = {}, shared = { Assets, assetManifest
   for(const [name,type] of Object.entries(paths))componentNames.set(type,name);
   const addons=createAddons({Component,GameObject,Vector2,CharacterController2D,Sprite,Collider2D,CircleCollider2D});
   for(const [name,type] of Object.entries(addons))componentNames.set(type,name);
-  return { ...addons, ...effects, ...paths, ...sequences, ObjectQuery, NinePatch, FloatingText, Assets, Keys, UIAnchor, UITransform, Vector2, Random, ProgressBar, Button, Game, GameObject, Component, Transform, InputManager: Input, Input, Canvas, ShapeRenderer, Sprite, SpriteAnimator, TextRenderer, ControlsHint, Camera2D, Screen, TileMap, Tween, Tweens, Collider2D, CircleCollider2D, Projectile2D, Layers, CharacterController2D, Song: audioKit.Song, Sequencer: audioKit.Sequencer, run, dispose, snapshot, evaluateScenario, assetsReady, get current() { return current; } };
+  return { ...addons, ...effects, ...paths, ...sequences, ObjectQuery, NinePatch, FloatingText, Assets, Keys, UIAnchor, UITransform, Vector2, Random, ProgressBar, Button, Game, GameObject, Component, Transform, InputManager: Input, Input, Canvas, ShapeRenderer, Sprite, SpriteAnimator, TextRenderer, ControlsHint, Camera2D, Screen, TileMap, Pathfinder2D, Tween, Tweens, Collider2D, CircleCollider2D, Projectile2D, Layers, CharacterController2D, Song: audioKit.Song, Sequencer: audioKit.Sequencer, run, dispose, snapshot, evaluateScenario, assetsReady, get current() { return current; } };
 }
 
 export function getGameRuntimeScript() {

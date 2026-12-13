@@ -451,3 +451,56 @@ test('camera tracks only followX when followY is off and shake keeps transform',
   expect(cameraObject.transform.y).toBe(180);
   lab.dispose();
 });
+
+test('tag queries, direction and radial arrows work without enemy colliders', () => {
+  const { lab, canvas } = fixture();
+  lab.run(class extends lab.Game {}, {canvas});
+  const game = lab.current;
+  const hero = game.createObject('Hero').setPosition(100,100).addTag('enemy');
+  expect(hero.nearest('enemy', 5)).toBeNull();
+  const a = game.createObject().setPosition(103,104).addTag('enemy');
+  const b = game.createObject().setPosition(97,96).addTag('enemy');
+  game.createObject().setPosition(100,100).addTag('enemy').setActive(false);
+  a.removeTag('enemy'); a.addTag('enemy');
+  expect(hero.nearby('enemy',5)).toEqual([b,a]);
+  expect(hero.nearest('enemy',5)).toBe(a);
+  expect(hero.nearest('enemy',5,o => o !== a)).toBe(b);
+  expect(hero.directionTo(a)).toMatchObject({x:.6,y:.8});
+  expect(hero.directionTo(hero).length()).toBe(0);
+  expect(() => hero.shootRadial(129)).toThrow();
+  expect(() => hero.shootRadial(4,{texture:'missing'})).toThrow();
+  expect(game.objects).toHaveLength(4);
+  const shots = hero.shootRadial(4);
+  expect(shots.map(o=>[Math.round(o.transform.x),Math.round(o.transform.y)])).toEqual([[120,100],[100,120],[80,100],[100,80]]);
+  expect(shots.every(o=>o.getComponent(lab.Projectile2D).owner===hero)).toBe(true);
+  game.step(.05);
+  expect(shots[0].transform.x).toBeGreaterThan(120);
+  lab.dispose();
+});
+
+test.each([30,60,120])('navigation avoids walls, stops and replans at %i fps', fps => {
+  const {lab,canvas} = fixture();
+  lab.run(class extends lab.Game {},{canvas});
+  const map = new lab.TileMap('grass',32).generate(3,2,0,'grass');
+  map.setTile(1,0,'stone');
+  const hero = lab.current.createObject().setPosition(16,16);
+  const nav = hero.addComponent(new lab.Pathfinder2D(map,['stone']));
+  expect(nav.findPath(16,16,80,16)).toHaveLength(5);
+  expect(nav.findPath(16,16,16,16)).toHaveLength(1);
+  expect(nav.findPath(16,16,48,16)).toEqual([]);
+  expect(nav.findPath(16,16,-1,16)).toEqual([]);
+  expect(()=>nav.moveTo(80,16)).toThrow();
+  hero.addComponent(new lab.CircleCollider2D(4));
+  hero.addComponent(new lab.CharacterController2D());
+  expect(nav.moveTo(80,16,96)).toBe(true);
+  for(let i=0;i<fps*2;i++) lab.current.step(1/fps);
+  expect(hero.transform.x).toBeCloseTo(80);
+  expect(hero.transform.y).toBeCloseTo(16);
+  expect(nav.goal).toBeNull();
+  nav.moveTo(16,16);
+  map.setTile(1,1,'stone');
+  lab.current.step(.1);
+  expect(nav.goal).toBeNull();
+  expect(hero.transform.x).toBeCloseTo(80);
+  lab.dispose();
+});

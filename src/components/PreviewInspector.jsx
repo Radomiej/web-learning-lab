@@ -80,6 +80,7 @@ export default function PreviewInspector({ previewDocument, previewKey, onMessag
       {previewFiles.length > 1 && <div className="preview-page-choice"><label htmlFor="preview-page">Plik wejściowy podglądu</label><select id="preview-page" value={previewPath} onChange={event=>onPreviewPathChange(event.target.value)}>{previewFiles.map(path=><option key={path} value={path}>{path}</option>)}</select><small>Po kliknięciu ▶ Play test sprawdza plik wejściowy zadania. Wybór tutaj zmienia tylko podgląd.</small></div>}
       <div className="preview-frame-wrap">
         <iframe
+          key={previewKey}
           ref={frameRef}
           className="preview-frame"
           title={gameMode ? 'Podgląd gry ucznia' : 'Podgląd strony ucznia'}

@@ -14,3 +14,13 @@ test('teaches border style before border width in CSS 204', () => {
     'border-top-width',
   ]);
 });
+
+test('classic CSS adds a repair while preserving the previous independent deep link', async () => {
+  const {createCourseRoutes,resolveCourseRoute} = await import('../services/courseRoutes.js');
+  const routes = createCourseRoutes(lessons);
+  for(const lesson of lessons.filter(l=>l.track==='css')){
+    expect(lesson.tasks.map(t=>t.mode)).toEqual(['guided','modified','independent']);
+    const route = routes.find(r=>r.task===lesson.tasks[2]);
+    expect(resolveCourseRoute(routes,route.hash.replace('/3-','/2-'))).toBe(route);
+  }
+});

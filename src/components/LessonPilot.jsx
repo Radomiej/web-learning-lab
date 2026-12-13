@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import CodeExample from '../../shared/lab-game-v2/editor/CodeExample.jsx';
+import StyleComparison from './StyleComparison.jsx';
+import { useEffect, useId, useRef, useState } from 'react';
+import {lessonBridge} from '../data/coursePractice.js';
+import CodeExample, {Code} from '../../shared/lab-game-v2/editor/CodeExample.jsx';
 import PageDiagram from '../../shared/lab-game-v2/editor/PageDiagram.jsx';
 import CopyLessonLink from './CopyLessonLink.jsx';
 import HtmlLessonExample from './HtmlLessonExample.jsx';
@@ -81,6 +83,7 @@ function AnswerDetails({ answer, Terms }) {
 }
 
 function PredictionQuiz({ question, options }) {
+  const group = useId();
   const [selected, setSelected] = useState(null);
   const [checked, setChecked] = useState(false);
   if (!options?.length) return null;
@@ -89,7 +92,7 @@ function PredictionQuiz({ question, options }) {
     <legend>{codeText(question || 'Szybkie pytanie')}</legend>
     <div className="pilot-quiz-options">
       {options.map((option, index) => <label key={index} className={`pilot-quiz-option${checked && index === selected ? (option.correct ? ' is-correct' : ' is-wrong') : ''}${checked && option.correct ? ' shows-correct' : ''}`}>
-        <input type="radio" name="pilot-quiz" checked={selected === index} onChange={() => { setSelected(index); setChecked(false); }} />
+        <input type="radio" name={group} checked={selected === index} onChange={() => { setSelected(index); setChecked(false); }} />
         <span>{codeText(option.label)}</span>
       </label>)}
     </div>
@@ -97,7 +100,7 @@ function PredictionQuiz({ question, options }) {
     <p className="pilot-quiz-verdict" role="status" aria-live="polite">
       {checked && chosen && (chosen.correct ? `Dobrze! ${chosen.why}` : `Niezupełnie. ${chosen.why}`)}
     </p>
-    {checked && <p className="pilot-quiz-hint">Przejdź teraz próbę krokową poniżej i porównaj z odpowiedzią.</p>}
+    {checked && <p className="pilot-quiz-hint">Zmień jeden szczegół przykładu. Czy odpowiedź nadal będzie taka sama?</p>}
   </fieldset>;
 }
 
@@ -120,6 +123,8 @@ export default function LessonPilot({
     ? (activeTask.checks ?? []).filter((check) => check.type === 'elementExists').map((check) => ({ selector: check.selector, label: check.label }))
     : null;
   const taskIndex = lesson.tasks.findIndex(task => task.id === activeTask.id);
+  const practice = ['html','html-gd','css','css-gd','php'].includes(lesson.track);
+  const challenge = learning.warmup ?? learning;
   const nextTask = lesson.tasks[taskIndex + 1];
   const focusTask = () => {
     heading.current?.focus();
@@ -127,7 +132,7 @@ export default function LessonPilot({
   const goNext = () => {
     if (nextTask) {
       onTaskChange(nextTask.id);
-      focusTask();
+      if (practice) window.scrollTo(0, 0); else focusTask();
     } else {
       onNextLesson?.();
     }
@@ -146,8 +151,20 @@ export default function LessonPilot({
       ))}
     </nav>
 
+    {lesson.track === 'css-gd' && <StyleComparison key={`compare-${activeTask.id}`} order={lesson.order - 1000}
+      mode={activeTask.mode} title={learning.title} text={<Terms text={learning.text} />} />}
+    {practice && <section className="pilot-disclosure pilot-disclosure-body" key={activeTask.id}>
+      <strong>{['Przewidź wynik', 'Zmień jeden warunek', 'Zastosuj samodzielnie'][taskIndex] ?? 'Sprawdź pomysł'}</strong>
+      {taskIndex === 0 && <p>{lessonBridge(lesson)}</p>}
+      {taskIndex > 0 && <p>Wróć myślą do zadania „{lesson.tasks[taskIndex - 1].title}”. Co możesz wykorzystać ponownie w zadaniu „{activeTask.title}”?</p>}
+      {challenge.prediction.quizQuestion !== challenge.question && <p><Terms text={challenge.question} /></p>}
+      <div className="lesson-code-example pilot-prediction-code"><pre tabIndex={0}><code><Code code={challenge.prediction.code} /></code></pre></div>
+      {challenge.prediction.options?.length
+        ? <PredictionQuiz question={challenge.prediction.quizQuestion} options={challenge.prediction.options} />
+        : <AnswerDetails answer={challenge.answer} Terms={Terms} />}
+    </section>}
     <div className="pilot-learning">
-      <details className="pilot-disclosure" key={lesson.id} open>
+      <details className="pilot-disclosure" key={`theory-${activeTask.id}`} open={!practice}>
         <summary><strong>Teoria pod ręką</strong><span>{learning.title}</span></summary>
         <div className="pilot-disclosure-body">
           <h2>{learning.title}</h2>
@@ -166,13 +183,13 @@ export default function LessonPilot({
         </div>
       </details>
       <details className="pilot-disclosure" key={`predict-${activeTask.id}`}>
-        <summary><strong>Przewidź i sprawdź</strong><span><Terms text={learning.question} /></span><small>Opcjonalnie</small></summary>
+        <summary><strong>{practice ? 'Prześledź przykład' : 'Przewidź i sprawdź'}</strong><span><Terms text={learning.question} /></span><small>{practice ? 'Wyjaśnienie' : 'Opcjonalnie'}</small></summary>
         <div className="pilot-disclosure-body">
           <p><Terms text={learning.prediction.context} /></p>
           <div className="pilot-prediction-code">
             <CodeExample label="Kod próby" code={learning.prediction.code} />
           </div>
-          <PredictionQuiz question={learning.prediction.quizQuestion} options={learning.prediction.options} />
+          {(!practice || learning.warmup) && <PredictionQuiz question={learning.prediction.quizQuestion} options={learning.prediction.options} />}
           {learning.trace ? <>
             {learning.trial && <p><strong>Sprawdź.</strong> <Terms text={learning.trial} /></p>}
             <StepTrial trace={learning.trace} />
@@ -187,7 +204,7 @@ export default function LessonPilot({
 
     <section className="pilot-task" aria-labelledby="pilot-task-title">
       <div className="pilot-task-heading">
-        <span className="pilot-start-label">Zacznij tutaj</span>
+        <span className="pilot-start-label">{practice ? 'Teraz napisz własny kod' : 'Zacznij tutaj'}</span>
         <CopyLessonLink />
       </div>
       <h2 id="pilot-task-title" tabIndex={-1} ref={heading}>Zadanie {taskIndex + 1} · {activeTask.title}</h2>

@@ -67,7 +67,8 @@ export function usePreviewRuntime(files, checks = [], track = 'html', scopeKey =
   const [previewDocument, setPreviewDocument] = useState(() => (
     buildRequestedPreviewDocument(files, track, checks, pathRef.current, runIdRef.current)
   ));
-  const [autoPreview, setAutoPreviewState] = useState(false);
+  const [previewPreferences, setPreviewPreferences] = useState({});
+  const autoPreview = previewPreferences[track] ?? ['css', 'css-gd'].includes(track);
   const [runtimeState, setRuntimeState] = useState(() => initialRuntimeState(scopeKey));
   const frameRef = useRef(null);
   const filesRef = useRef(files);
@@ -417,9 +418,9 @@ export function usePreviewRuntime(files, checks = [], track = 'html', scopeKey =
   }, [clearEvaluationTimer]);
 
   const setAutoPreview = useCallback((enabled) => {
-    setAutoPreviewState(enabled);
+    setPreviewPreferences(current => ({ ...current, [track]: enabled }));
     if (!enabled) clearAutoPreviewTimer();
-  }, [clearAutoPreviewTimer]);
+  }, [clearAutoPreviewTimer, track]);
 
   const savePreview = useCallback(() => {
     runPreview(filesRef.current, pathRef.current);

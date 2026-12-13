@@ -1,3 +1,4 @@
+import { cssGdProject } from './cssGdScene.js';
 import { createTask } from './lessonFactories.js';
 import { htmlInstructions, htmlTaskIntro, htmlTaskHint } from './htmlInstructions.js';
 import { htmlGdTasks, htmlGdTaskHint } from './htmlGdTasks.js';
@@ -94,8 +95,17 @@ const layoutPlans = {
 // HTML lessons run guided → modified → independent; ids html-10N-guided,
 // html-10N-modified-v2 (new middle task) and html-10N-independent-v2 (kept).
 // The html-gd variant track uses the same mode and id scheme.
-const modes = { html: ['guided', 'modified', 'independent'], 'html-gd': ['guided', 'modified', 'independent'], 'css-gd': ['guided', 'modified', 'independent'], default: ['guided', 'independent', 'independent'] };
-const modeIds = { html: ['guided', 'modified', 'independent'], 'html-gd': ['guided', 'modified', 'independent'], 'css-gd': ['guided', 'modified', 'independent'], default: ['guided', 'independent', 'challenge'] };
+// Start from the first working rule and introduce one visible defect.
+const repairs = {
+  1: ['Przywróć kontrast', 'Tekst kontenera zlewa się z tłem. Przywróć kolor rgb(20, 80, 120), zachowując jasne tło.', 'color', 'rgb(240, 248, 255)'],
+  2: ['Wyjątek w kaskadzie', 'Ostatnia karta ma zostać fioletowa jak pozostałe. Znajdź regułę, która nadpisuje dziedziczony kolor.', 'color', 'red', '#featured'],
+  3: ['Rozsuń wiersze', 'Przy czcionce 24 px odstęp między liniami ma wynosić półtorej wysokości pisma. Napraw ściśnięty tekst.', 'line-height', '12px'],
+  4: ['Zachowaj szerokość', 'Obramowanie i wypełnienie powinny zmieścić się w zadanej szerokości. Zmień sposób liczenia rozmiaru.', 'box-sizing', 'content-box'],
+  5: ['Przytnij pasek', 'Szeroki pasek wystaje poza zaokrąglony panel. Ukryj nadmiar w poziomie bez przesuwania panelu.', 'overflow-x', 'visible'],
+  6: ['Skróć reakcję', 'Po najechaniu przezroczystość zmienia się zbyt wolno. Skróć czas do 200 ms, zachowując animowaną właściwość.', 'transition-duration', '4s'],
+};
+const modes = { css: ['guided','modified','independent'], html: ['guided', 'modified', 'independent'], 'html-gd': ['guided', 'modified', 'independent'], 'css-gd': ['guided', 'modified', 'independent'], default: ['guided', 'independent', 'independent'] };
+const modeIds = { css: modes.css, html: ['guided', 'modified', 'independent'], 'html-gd': ['guided', 'modified', 'independent'], 'css-gd': ['guided', 'modified', 'independent'], default: ['guided', 'independent', 'challenge'] };
 const ruleText = (plans) => plans.map(([property, value, selector = '.practice']) => `${selector} { ${property}: ${value}; }`).join('\n');
 const styleTarget = (selector) => ({
   '.practice': 'W kontenerze z class="practice"',
@@ -131,7 +141,7 @@ const guidedSteps = {
 };
 
 export function practicalTasks(definition, base) {
-  const count = ['html', 'html-gd', 'css-gd', 'layout'].includes(definition.track) ? 3 : 2;
+  const count = ['html', 'html-gd', 'css', 'css-gd', 'layout'].includes(definition.track) ? 3 : 2;
   const localOrder = lessonSequence(definition.track, definition.order);
   const trackModes = modes[definition.track] || modes.default;
   const trackIds = modeIds[definition.track] || modeIds.default;
@@ -185,18 +195,22 @@ export function practicalTasks(definition, base) {
         task.hint = cssGdTaskHint;
         task.steps = gd.steps;
       }
-      task.starter = { ...base, html: gd.html, baseCss: gd.cssStarter, themeCss: '' };
-      task.solution = { ...task.starter, baseCss: gd.cssSolution };
+      task.starter = cssGdProject(localOrder, gd, gd.cssStarter);
+      task.solution = cssGdProject(localOrder, gd, gd.cssSolution);
       task.solutionExplanation = 'W styles.css dopisano reguły z kroków zadania — zaznaczone linie to nowe reguły.';
       gd.checks.forEach(([type, label, fields]) => add(type, label, fields));
     } else if (['css', 'layout'].includes(definition.track)) {
       let plan = definition.track === 'layout' ? layoutPlans[localOrder][variant] : stylePlans[localOrder];
-      const independent = definition.track === 'css' && variant ? independentStyles[localOrder] : null;
+      const independent = definition.track === 'css' && variant === 2 ? independentStyles[localOrder] : null;
       if (independent) { task.title = independent[0]; plan = independent[2]; }
       if (definition.track === 'layout') task.title = layoutScenarios[localOrder][variant];
       task.prompt = `Pracuj w pliku styles.css. HTML jest już przygotowany: kontener ma class="practice", a trzy elementy w środku mają class="item". Zapis .practice w CSS wybiera kontener, a .item wybiera jego elementy — to nazwy klas, nie plików. Dodaj reguły według kroków poniżej, np. .practice { display: flex; }. Sprawdzamy rzeczywisty styl w podglądzie. ${localOrder === 6 && definition.track === 'css' ? 'Dodaj też stan :hover zmieniający opacity oraz wyłączenie przejść w prefers-reduced-motion.' : ''}`;
-      if (independent) task.prompt = independent[1] + ' ' + task.prompt;
-      if (localOrder === 6 && definition.track === 'css') task.prompt = task.prompt.replace('Dodaj też stan :hover zmieniający opacity oraz wyłączenie przejść w prefers-reduced-motion.', '');
+      if (definition.track === 'css') {
+        const targets = plan.map(([property, value, selector = '.practice']) => selector + ' — ' + property + ' ' + value);
+        task.prompt = independent ? independent[1] : 'Odszukaj kontener .practice w HTML. W arkuszu nadaj mu styl i sprawdź, które zmiany obejmą również jego dzieci.';
+        task.prompt += ' Oczekiwany wygląd: ' + targets.join(', ') + '.';
+      }
+
       task.starter = { ...base, html: `<main><h1>${task.title}</h1><section class="practice"><div class="item">Pierwszy element</div><div class="item">Drugi element</div><div class="item" id="featured">Trzeci element</div></section></main>`, themeCss: '.practice { min-height: 180px; background: #e0edf5; }\n.item { padding: 12px; background: #fff; border: 1px solid #789; }' };
       task.solution = { ...task.starter, baseCss: base.baseCss + '\n' + ruleText(plan) };
       if (definition.track === 'css') task.solution = { ...task.starter, themeCss: task.starter.themeCss + '\n' + ruleText(plan) };
@@ -205,6 +219,21 @@ export function practicalTasks(definition, base) {
       task.solutionExplanation = definition.track === 'layout'
         ? `W styles.css dopisano poniższe reguły: najpierw ${leadProperty}: ${leadValue} włącza nowy układ kontenera, a kolejne właściwości sterują rozmieszczeniem elementów.`
         : 'W styles.css dopisano poniższe reguły — każda odpowiada jednemu krokowi zadania.';
+      if (definition.track === 'css' && variant === 1) {
+        const [title, goal, property, wrong, selector = '.practice'] = repairs[localOrder];
+        task.title = title;
+        task.prompt = goal;
+        if (localOrder === 5) task.solution.themeCss += '\n.item { width: 120%; }';
+        task.starter.themeCss = task.solution.themeCss + '\n' + ruleText([[property, wrong, selector]]);
+        // A repair must preserve a new requirement, so the preceding file cannot pass.
+        const marker = ['font-weight', '700', '.item:first-child'];
+        const extra = localOrder === 2 ? ['text-decoration-line','underline','#featured'] : marker;
+        const keep = localOrder === 2 ? 'Zachowaj podkreślenie ostatniej karty.' : 'Zachowaj pogrubienie pierwszej karty.';
+        task.prompt += ' ' + keep;
+        for (const project of [task.starter, task.solution]) project.themeCss += '\n' + ruleText([extra]);
+        plan = [...plan, extra];
+        if (selector === '#featured') plan.push(['color', 'rgb(128, 0, 128)', selector]);
+      }
       add('elementExists', 'W index.html zachowaj kontener z class="practice" i trzy elementy z class="item" bezpośrednio w jego wnętrzu.', { selector: '.practice:has(> .item:nth-child(3))' });
       plan.forEach(([property, expected, selector = '.practice']) => add('computedStyle', `${styleTarget(selector)} ustaw właściwość ${property} na ${expected}. Regułę zapisz dla ${selector}.`, { selector, property, expected }));
       if (localOrder === 8) add('noHorizontalOverflow', 'Unikaj poziomego przewijania w podglądzie');

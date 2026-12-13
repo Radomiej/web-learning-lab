@@ -104,7 +104,7 @@ export default function LessonWorkspace({
           learning={taskLearning}
           completedTasks={completedTasks}
           onTaskChange={onTaskChange}
-          onNextLesson={onNextLesson}
+          onNextLesson={nextLesson ? onNextLesson : undefined}
           editor={editorSection}
           preview={inlinePreview}
           feedback={feedbackPanel}

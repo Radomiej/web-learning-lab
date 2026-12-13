@@ -44,14 +44,13 @@ export const skillRecipes = [
     this.cooldown=Math.max(0,this.cooldown-dt);
     if(!this.game.input.isKeyPressed('q') || this.cooldown>0)return;
     const hit=[],points=[new GameLab.Vector2(this.transform.x,this.transform.y)];
-    let x=this.transform.x,y=this.transform.y;
+    let source=this.gameObject;
     for(let n=0;n<3;n++){
-      const target=this.game.query().tagged('enemy').with(Health).activeOnly().all()
-        .filter(o=>!hit.includes(o) && Math.hypot(o.transform.x-x,o.transform.y-y)<=180)
-        .sort((a,b)=>Math.hypot(a.transform.x-x,a.transform.y-y)-Math.hypot(b.transform.x-x,b.transform.y-y))[0];
+      const target=source.nearest('enemy',180,o=>o.hasComponent(Health) && !hit.includes(o));
       if(!target)break;
-      hit.push(target);x=target.transform.x;y=target.transform.y;
-      points.push(new GameLab.Vector2(x,y));
+      hit.push(target);
+      source=target;
+      points.push(new GameLab.Vector2(target.transform.x,target.transform.y));
     }
     if(!hit.length)return;
     this.cooldown=4;

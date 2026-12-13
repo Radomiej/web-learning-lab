@@ -1,11 +1,20 @@
 import { gameLabApi, gameLabMemberDocs, gameLabMembers } from '../data/gameLabApi.js';
-import catalog from '../../shared/lab-game-v2/editor/api-catalog.json';
+import baseCatalog from '../../shared/lab-game-v2/editor/api-catalog.json';
 import {apiMembers,callContext} from '../../shared/lab-game-v2/editor/apiSyntax.js';
+// Keep JS helpers outside the generated Java catalog.
+const methods = signatures => Object.entries(signatures).map(([name, parameters]) => ({ name, parameters }));
+const catalog = {
+  ...baseCatalog,
+  GameObject: {...baseCatalog.GameObject, members: [...baseCatalog.GameObject.members, ...methods({
+    nearby:['tag','radius'], nearest:['tag','radius'], directionTo:['target'], shootRadial:['count'],
+  })]},
+  Pathfinder2D: {parent:'Component',members:methods({Pathfinder2D:['map','blocked'], findPath:['x','y','targetX','targetY'],moveTo:['x','y','speed'],stop:[]})},
+};
 const parameterName=p=>p.trim().split(/\s+/).at(-1);
 const jsSignature=m=>`${m.name}(${m.parameters.map(parameterName).join(', ')})`;
 const methodSnippet=m=>`${m.name}(${m.parameters.map((p,i)=>'${'+(i+1)+':'+parameterName(p)+'}').join(', ')})`;
 
-export const callableMembers = new Set(['polyline','quadratic','cubic','circle','getPoint','getTangent','getLength','getPointAtDistance','restart','call','delay','onCancel','anyTag','withoutTag','drawLine','flame','embers','setPoints','getPoints','burst','getParticleCount','query','findAll','getObjectsInLayer','getPointerWorldPosition','named','tagged','with','onLayers','activeOnly','all','first','bit','combine','resetVerticalMotion',
+export const callableMembers = new Set(['nearby','nearest','directionTo','shootRadial','findPath','moveTo','polyline','quadratic','cubic','circle','getPoint','getTangent','getLength','getPointAtDistance','restart','call','delay','onCancel','anyTag','withoutTag','drawLine','flame','embers','setPoints','getPoints','burst','getParticleCount','query','findAll','getObjectsInLayer','getPointerWorldPosition','named','tagged','with','onLayers','activeOnly','all','first','bit','combine','resetVerticalMotion',
   'walk', 'run', 'stop', 'setRunning', 'isWalk', 'isRunning', 'jump', 'isGrounded', 'steer',
   'createObject', 'find', 'setPosition', 'addComponent', 'getComponent', 'removeComponent',
   'destroy', 'onCreate', 'onUpdate', 'onDrawUI', 'onDestroy', 'onCollision', 'onTrigger',

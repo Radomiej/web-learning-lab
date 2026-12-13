@@ -90,3 +90,22 @@ it('renders the coordinate board when learning has board kind coordinates', () =
   );
   expect(screen.getByRole('group', { name: 'Plansza układu współrzędnych' })).toBeInTheDocument();
 });
+
+it('compares both CSS GD states and resets the split on the next repair', () => {
+  const tasks = ['guided', 'modified'].map(mode => ({ id: 'css-gd-1001-' + mode, mode, title: mode }));
+  const course = { ...lesson, track: 'css-gd', order: 1001, tasks };
+  const page = index => <LessonPilot {...props} lesson={course} activeTask={tasks[index]} studentHtml="" />;
+  const { rerender } = render(page(0));
+  const slider = screen.getByRole('slider');
+  const before = screen.getByTitle('Przed naprawą').srcdoc;
+  const after = screen.getByTitle('Po naprawie').srcdoc;
+  expect(before.match(/<main>/g)).toHaveLength(1);
+  expect(after.match(/<main>/g)).toHaveLength(1);
+  expect(before).toContain('TODO');
+  expect(after).not.toContain('TODO');
+  fireEvent.click(screen.getByRole('button', { name: 'Po' }));
+  expect(slider.value).toBe('0');
+  rerender(page(1));
+  expect(screen.getByRole('slider').value).toBe('50');
+  expect(screen.getByTitle('Przed naprawą').srcdoc).not.toBe(before);
+});

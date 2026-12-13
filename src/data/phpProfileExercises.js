@@ -1567,9 +1567,9 @@ export const phpProfileExercises = {
       starter: profilePage('// TODO: pętla for wypisuje <li>Krok $i</li>', '      <ul id="result">\n        <?php // TODO: for ($i = 1; …) echo "<li>Krok $i</li>" ?>\n      </ul>'),
       solution: profilePage('', '      <ul id="result">\n        <?php for ($i = 1; $i <= 3; $i++): ?>\n          <li>Krok <?= $i ?></li>\n        <?php endfor; ?>\n      </ul>'),
       steps: [
-        'Otwórz `for ($i = 1; $i <= 3; $i++)` (wersja z `endfor`).',
-        'W środku wypisz `<li>Krok <?= $i ?></li>`.',
-        'Zamknij `<?php endfor; ?>`.',
+        'Zacznij od 1. Zapisz na kartce, przy jakiej wartości warunek ma po raz pierwszy zwrócić fałsz.',
+        'W każdym obrocie twórz jeden element listy z bieżącym numerem. Zwiększaj licznik raz na obrót.',
+        'Po wyjściu z pętli sprawdź liczbę wierszy. Co zmieni zamiana <= na <?',
       ],
       checks: [
         codeLine('for', 'Użyj pętli `for` (nie w komentarzu).', 'for\\s*\\('),
@@ -1581,8 +1581,8 @@ export const phpProfileExercises = {
     {
       suffix: 'modified',
       title: 'Suma zakresu',
-      prompt: 'Zamiast wypisywać każdy obrót, zsumuj go: pętla `for` od 1 do 10 dodaje `$i` do `$sum` (np. `$sum += $i`), a potem wypisz „Suma 1–10: 55” w `#result`.',
-      starter: profilePage('$sum = 0;\n// TODO: for ($i = 1; $i <= 10; $i++) dodaje $i do $sum', '      <p id="result">Suma 1–10: <?= $sum ?></p>'),
+      prompt: 'W poprzedniej pętli każdy krok tworzył wiersz. Teraz zachowaj jeden wynik w $sum. Dla liczb od 1 do 3 zapisz kolejne sumy. W starterze brakuje ostatniej liczby. Napraw granicę pętli for i dodawanie, aby dla 1–10 uzyskać „Suma 1–10: 55” w #result.',
+      starter: profilePage('$sum = 0;\nfor ($i = 1; $i < 10; $i++) {\n  // TODO: jak zapamiętasz wynik poprzedniego obrotu?\n}', '      <p id="result">Suma 1–10: <?= $sum ?></p>'),
       solution: profilePage('$sum = 0;\nfor ($i = 1; $i <= 10; $i++) {\n  $sum += $i;\n}', '      <p id="result">Suma 1–10: <?= $sum ?></p>'),
       checks: [
         codeLine('for', 'Użyj pętli `for` (nie w komentarzu).', 'for\\s*\\('),
@@ -1594,7 +1594,7 @@ export const phpProfileExercises = {
     {
       suffix: 'independent',
       title: 'FizzBuzz',
-      prompt: 'Pętla `for` od 1 do 15 wypisuje `<li>` w `<ul id="result">`: podzielne przez 15 → „FizzBuzz”, przez 3 → „Fizz”, przez 5 → „Buzz”, reszta → sam licznik. Podzielność sprawdź resztą `$i % 3 === 0` — właściwą kolejność warunków dobierz sam.',
+      prompt: 'Połącz warunki z lekcji 604 z licznikiem. Dla 15 pasują aż trzy warunki. Który sprawdzisz najpierw? Pętla `for` od 1 do 15 wypisuje `<li>` w `<ul id="result">`: podzielne przez 15 → „FizzBuzz”, przez 3 → „Fizz”, przez 5 → „Buzz”, reszta → sam licznik. Podzielność sprawdź resztą `$i % 3 === 0` — właściwą kolejność warunków dobierz sam.',
       starter: profilePage('// TODO: for 1..15 + warunki %15 / %3 / %5', '      <ul id="result">\n        <?php // TODO ?>\n      </ul>'),
       solution: profilePage('', '      <ul id="result">\n        <?php for ($i = 1; $i <= 15; $i++): ?>\n          <?php if ($i % 15 === 0): ?>\n            <li>FizzBuzz</li>\n          <?php elseif ($i % 3 === 0): ?>\n            <li>Fizz</li>\n          <?php elseif ($i % 5 === 0): ?>\n            <li>Buzz</li>\n          <?php else: ?>\n            <li><?= $i ?></li>\n          <?php endif; ?>\n        <?php endfor; ?>\n      </ul>'),
       checks: [
