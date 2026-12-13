@@ -1,0 +1,45 @@
+.lab-day {
+  display:flex; align-items:center; gap:12px; flex:none; margin:12px 0;
+  padding:12px; border-radius:14px; background:#1b3449; border:1px solid #335069;
+  color:#f5fbff; font:600 14px/1.45 system-ui,sans-serif;
+}
+.lab-day small { display:block; font-size:12px; font-weight:400; color:#bcd1de; }
+.lab-day .radial-progress {
+  --size:48px; --thickness:4px; color:#7de6d4; font-size:12px;
+  box-shadow:inset 0 0 0 4px #345266;
+}
+:is(.sidebar,.sidebar-content) :is(.sidebar-track-trigger,.sidebar-generator,.lab-exam-link) {
+  display:flex; align-items:center; gap:10px; min-height:46px; width:100%;
+  padding:10px 12px; border:1px solid #355168; border-radius:12px;
+  background:#193145; color:#e7f2fa; text-decoration:none; text-align:left;
+  cursor:pointer; font:600 14px/1.4 system-ui,sans-serif;
+}
+:is(.sidebar,.sidebar-content) :is(.sidebar-generator,.lab-exam-link) { margin:8px 0; }
+:is(.sidebar,.sidebar-content) :is(.sidebar-track-trigger,.sidebar-generator,.lab-exam-link):hover { background:#23445b; }
+:is(.sidebar,.sidebar-content) :is(button,a,summary):focus-visible { outline:2px solid #7de6d4; outline-offset:-3px; }
+:is(.sidebar,.sidebar-content) :is(.track-button,.lesson-nav-item,.dataset-item).is-active { background:#164c50; color:#bcfff2; border-radius:10px; }
+.lab-picker summary { list-style:none; }
+.lab-picker summary::after { content:'⌄'; margin-left:auto; }
+.lab-picker[open] summary::after { transform:rotate(180deg); }
+.lab-picker summary small { display:block; color:#bbd1df; font-weight:400; }
+.lab-picker[open] :is(.lesson-list,.dataset-list) { margin-top:6px; }
+
+:is(.sidebar,.sidebar-content) > .student-identity { margin:0; border-radius:12px; padding:10px 12px; }
+:is(.sidebar,.sidebar-content) > :is(.sidebar-brand,.brand-block) {
+  padding:0 4px; min-height:42px; margin:0 0 16px; border:0;
+}
+:is(.sidebar,.sidebar-content) :is(.brand-name,.sidebar-brand-copy strong) { font:700 15px/1.25 system-ui,sans-serif; }
+.sidebar .sidebar-navigation-scroll { margin-top:0; padding:0; }
+.sidebar .sidebar-track-picker,.sidebar-content .lab-picker {
+  border:none; margin:0 0 10px; padding:0; background:none;
+}
+.sidebar .sidebar-track-current { flex:1; min-width:0; }
+.sidebar .sidebar-track-current small,.lab-picker summary small { font:500 12px/1.5 system-ui,sans-serif; color:#bcd1de; }
+.sidebar .sidebar-track-current strong { font:600 14px/1.4 system-ui,sans-serif; }
+.sidebar-content .lab-picker summary span { min-width:0; overflow-wrap:anywhere; }
+.sidebar-content .lab-picker .lesson-list { max-height:35dvh; overflow-y:auto; }
+.sidebar-content .lab-picker summary::-webkit-details-marker { display:none; }
+@media (max-height:620px) {
+  nav.sidebar:has(.lab-day) { overflow-y:auto; }
+  .sidebar .sidebar-navigation-scroll { flex:none; overflow:visible; }
+}

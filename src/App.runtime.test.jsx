@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
 import App from "./App.jsx";
 import { PROGRESS_STORAGE_KEY } from "./hooks/useCourseProgress.js";
 import { allLessons } from "./data/curriculum.js";
@@ -49,3 +49,21 @@ test.each([false, true])(
     ).toBe(alreadyCompleted);
   },
 );
+
+test('a successful run left on screen cannot automatically earn credit tomorrow', () => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date(2026, 11, 13, 23, 59, 59));
+    const lesson = allLessons[0];
+    localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify({
+      selectedLessonId: lesson.id, selectedTrack: lesson.track, completedTasks: [],
+    }));
+    runtime.state = { status: 'ready', errors: [], checkResults: [{ id: 'ok', passed: true }] };
+    const view = render(<App />);
+    const saved = () => JSON.parse(localStorage.getItem(PROGRESS_STORAGE_KEY)).completedTasks;
+    expect(saved()).toHaveLength(1);
+    act(() => vi.advanceTimersByTime(1100));
+    expect(saved()).toEqual([]);
+    view.unmount();
+  } finally { vi.useRealTimers(); }
+});

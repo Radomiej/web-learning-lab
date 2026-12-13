@@ -198,6 +198,13 @@ test("only example exercises expose a solution button", async () => {
   await user.click(screen.getByLabelText('Wybierz ścieżkę'));
   await user.click(screen.getByRole('tab', { name: 'CSS 6' }));
   await openTask();
+  for (const step of container.querySelectorAll('.pilot-task-choice')) {
+    await user.click(step);
+    expect(screen.queryByRole('button', { name: 'Pokaż rozwiązanie' })).not.toBeInTheDocument();
+  }
+  await user.click(screen.getByLabelText('Wybierz ścieżkę'));
+  await user.click(screen.getByRole('tab', { name: /JavaScript/ }));
+  await openTask();
   expect(
     screen.getByRole("button", { name: "Pokaż rozwiązanie" }),
   ).toBeInTheDocument();

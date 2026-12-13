@@ -38,6 +38,7 @@ export default function App() {
     resetTask,
     markTaskComplete,
     hardReset,
+    day,
     storageWarning,
   } = useCourseProgress(allLessons);
   const selectedLesson =
@@ -104,6 +105,14 @@ export default function App() {
     telemetry.capture('run_result',{...run.snapshot,runnerStatus:runtime.status,output:JSON.stringify({messages:runtime.messages,errors:runtime.errors,checks:runtime.checkResults}).slice(-20000),passed:runtime.checkResults.length?runtime.checkResults.every(r=>r.passed)&&!runtime.errors.length:runtime.errors.length?false:null});
   },[activeTask.id,previewRuntime.runId,runtime,telemetry.capture]);
   const awardedRunRef = useRef(null);
+  const evaluationDay = useRef(day);
+  useEffect(() => {
+    if (evaluationDay.current === day) return;
+    evaluationDay.current = day;
+    // A previous pass must not be awarded again during the rollover render.
+    awardedRunRef.current = `${activeTask.id}:${previewRuntime.runId}`;
+    previewRuntime.clearRuntime();
+  }, [day, previewRuntime.clearRuntime]);
   const loggedResultRef = useRef(null);
   useEffect(() => {
     const state = previewRuntime.runtimeState;
@@ -136,6 +145,7 @@ export default function App() {
     if (
       results.length > 0 &&
       results.every((result) => result.passed) &&
+      awardedRunRef.current !== run &&
       !completedTasks.includes(activeTask.id)
     ) {
       awardedRunRef.current = run;

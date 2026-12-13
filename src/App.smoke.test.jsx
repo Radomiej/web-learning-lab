@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App.jsx';
 
@@ -8,6 +8,16 @@ test('renders the Web Learning Lab shell title', async () => {
   expect(screen.getByText('Web Learning Lab')).toBeInTheDocument();
   await user.click(screen.getByLabelText('Wybierz ścieżkę'));
   await user.click(screen.getByRole('tab', { name: 'CSS 6' }));
+  const picker = screen.getByRole('navigation', { name: 'Wybierz zadanie' });
+  const steps = within(picker).getAllByRole('button');
+  expect(steps).toHaveLength(3);
+  expect(steps[0]).toHaveAttribute('aria-current', 'step');
+  expect(screen.getByRole('region', {name:'Zbuduj rozwiązanie'})).toBeVisible();
+  expect(screen.getByText('Podgląd na żywo')).toBeVisible();
+  await user.click(steps[1]);
+  expect(steps[1]).toHaveAttribute('aria-current', 'step');
+  await user.click(screen.getByLabelText('Wybierz ścieżkę'));
+  await user.click(screen.getByRole('tab', { name: /JavaScript/ }));
   expect(screen.getByRole('button', {name:'Nauka',exact:true})).toHaveAttribute('aria-current','step');
   expect(screen.queryByRole('complementary',{name:'Podgląd i diagnostyka'})).toBeNull();
   expect(screen.queryByRole('region',{name:'Zbuduj rozwiązanie'})).toBeNull();

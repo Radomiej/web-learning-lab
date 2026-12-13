@@ -167,3 +167,24 @@ test("preserves the CRA runtime through edits, reloads and task reset", () => {
     reactTask.starter.runtime,
   );
 });
+
+it('resets daily completions at local midnight without deleting work', () => {
+  vi.useFakeTimers();
+  try {
+    localStorage.clear();
+    vi.setSystemTime(new Date(2026, 11, 31, 23, 59, 59));
+    const { result, unmount } = renderHook(() => useCourseProgress(lessons));
+    const task = lessons[0].tasks[0].id;
+    const file = 'index.html';
+    act(() => result.current.updateFiles(task, { [file]: 'draft' }));
+    act(() => result.current.markTaskComplete(task));
+    expect(result.current.completedTasks).toContain(task);
+    act(() => vi.advanceTimersByTime(1100));
+    expect(result.current.completedTasks).toEqual([]);
+    expect(result.current.filesByTask[task].files[file]).toBe('draft');
+    unmount();
+    const next = renderHook(() => useCourseProgress(lessons));
+    expect(next.result.current.completedTasks).toEqual([]);
+    next.unmount();
+  } finally { vi.useRealTimers(); }
+});

@@ -1,3 +1,4 @@
+import DailyProgress from './DailyProgress.jsx';
 import StudentIdentity, {ConnectionStatus} from './StudentIdentity.jsx';
 const clientVersion = typeof __LAB_CLIENT_VERSION__ === 'string' ? __LAB_CLIENT_VERSION__ : 'dev';
 export default function Sidebar({
@@ -34,7 +35,7 @@ export default function Sidebar({
         </span>
         <div className="sidebar-brand-copy">
           <strong>Web Learning Lab</strong>
-          <div className="sidebar-profile-row"><ConnectionStatus telemetry={telemetry} iconOnly/><StudentIdentity telemetry={telemetry} compact /></div>
+          <ConnectionStatus telemetry={telemetry} iconOnly/>
         </div>
         <button
           className="sidebar-close-button"
@@ -59,28 +60,8 @@ export default function Sidebar({
         </button>
       </div>
 
-      <div className="sidebar-progress" aria-label="Postęp kursu">
-        <div className="progress-heading">
-          <span>Twój postęp</span>
-          <strong>{completedCount}</strong>
-        </div>
-        <div className="progress-track">
-          <span
-            style={{
-              width: `${
-                (100 * completedCount) /
-                Math.max(
-                  1,
-                  lessons.reduce((sum, lesson) => sum + lesson.tasks.filter(task => task.mode !== 'playground').length, 0),
-                )
-              }%`,
-            }}
-          />
-        </div>
-        <span className="progress-caption">
-          {completedCount} ukończonych zadań
-        </span>
-      </div>
+      <StudentIdentity telemetry={telemetry} compact />
+      <DailyProgress completed={completedCount} total={lessons.reduce((sum, lesson) => sum + lesson.tasks.filter(task => task.mode !== 'playground').length, 0)} />
 
       <div className="sidebar-navigation-scroll">
       <details className="sidebar-section sidebar-track-picker">

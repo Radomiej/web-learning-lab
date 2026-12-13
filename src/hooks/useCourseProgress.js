@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { studyDay, useStudyDay } from './useStudyDay.js';
 import { useMemo, useRef, useState } from "react";
 import { normalizeProject } from "../services/projectFiles.js";
 import {
@@ -52,17 +54,33 @@ function createTaskAliases(lessons) {
   );
 }
 
+// Undated legacy progress is retained for the first day after upgrade.
+function forToday(value, day) {
+  if (value?.day === day) return value;
+  return { ...value, day, completedTasks: value?.day ? [] : value?.completedTasks ?? [] };
+}
+
 export function useCourseProgress(lessons = []) {
   const firstLesson = lessons[0] || null;
   const initialLesson =
     lessons.find((lesson) => lesson.id === "html-document") || firstLesson;
+  const day = useStudyDay();
   const defaultProgress = {
+    day,
     selectedTrack: initialLesson?.track || "html",
     selectedLessonId: initialLesson?.id || "",
     completedTasks: [],
   };
-  const [storedProgress, setStoredProgress, resetStoredProgress] =
+  const [storedProgress, saveProgress, resetStoredProgress] =
     useLocalStorage(PROGRESS_STORAGE_KEY, defaultProgress);
+  useEffect(() => {
+    if (storedProgress && storedProgress.day !== day && storedProgress.completedTasks?.length) {
+      saveProgress(current => forToday(current, studyDay()));
+    }
+  }, [storedProgress, day, saveProgress]);
+  function setStoredProgress(update) {
+    saveProgress(current => update(forToday(current, studyDay())));
+  }
   const [initialProjects] = useState(() => {
     try {
       return loadProjects(window.localStorage, lessons);
@@ -88,7 +106,7 @@ export function useCourseProgress(lessons = []) {
 
   const progress =
     storedProgress && typeof storedProgress === "object"
-      ? storedProgress
+      ? forToday(storedProgress, day)
       : defaultProgress;
   const filesByTask =
     storedFiles &&
@@ -204,6 +222,7 @@ export function useCourseProgress(lessons = []) {
   };
 
   return {
+    day,
     storageWarning,
     selectedTrack,
     selectedLessonId: selectedLesson?.id || "",
