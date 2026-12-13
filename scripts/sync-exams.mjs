@@ -1,7 +1,7 @@
 // Each Lab builds independently. Run with --check to detect drift.
 import { readFileSync, writeFileSync } from 'node:fs';
 const root = new URL('../src/', import.meta.url);
-const common = ['components/DailyProgress.jsx', 'components/labMenu.css',
+const common = ['components/LabNavigation.jsx', 'components/DailyProgress.jsx', 'components/labMenu.css',
   'components/ExamPanel.jsx', 'components/examPanel.css', 'hooks/useStudyDay.js',
   'hooks/useExamScore.js', 'hooks/useExamScore.test.js'];
 for (const repo of ['java-lab', 'databases']) {

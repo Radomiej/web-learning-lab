@@ -10,6 +10,5 @@ export default function DailyProgress({ completed = 0, onReset }) {
         if (window.confirm('Wyzerować dzisiejsze ELO i zaliczenia w tym Labie? Kod i arkusze pozostaną zapisane.')) onReset();
       }}>Reset</button>
     </div>
-    <small>1 zadanie = 1 pkt · do północy</small>
   </section>;
 }

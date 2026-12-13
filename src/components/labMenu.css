@@ -3,44 +3,66 @@
   background:#1b3449; border:1px solid #335069; color:#f5fbff;
   font:600 14px/1.4 system-ui,sans-serif;
 }
-.lab-day small { display:block; font-size:12px; font-weight:400; color:#c6d9e5; margin-top:5px; }
 .lab-score { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
 .lab-score .badge { background:#7de6d4; color:#0e3042; padding:5px 8px; height:auto; border:0; border-radius:7px; font:800 12px system-ui; }
 .lab-score strong { font:750 24px/1 system-ui; font-variant-numeric:tabular-nums; }
 .lab-score button { margin-left:auto; border:1px solid #678497; background:transparent; color:white; border-radius:8px; padding:8px 11px; font:600 13px system-ui; cursor:pointer; }
 .lab-score button:hover { background:#345266; }
-:is(.sidebar,.sidebar-content) :is(.sidebar-track-trigger,.sidebar-generator,.lab-exam-link) {
+:is(.sidebar,.sidebar-content) :is(.sidebar-generator,.lab-exam-link) {
   display:flex; align-items:center; gap:10px; min-height:46px; width:100%;
   padding:10px 12px; border:1px solid #355168; border-radius:12px;
   background:#193145; color:#e7f2fa; text-decoration:none; text-align:left;
   cursor:pointer; font:600 14px/1.4 system-ui,sans-serif;
 }
 :is(.sidebar,.sidebar-content) :is(.sidebar-generator,.lab-exam-link) { margin:8px 0; }
-:is(.sidebar,.sidebar-content) :is(.sidebar-track-trigger,.sidebar-generator,.lab-exam-link):hover { background:#23445b; }
+:is(.sidebar,.sidebar-content) :is(.sidebar-generator,.lab-exam-link):hover { background:#23445b; }
 :is(.sidebar,.sidebar-content) :is(button,a,summary):focus-visible { outline:2px solid #7de6d4; outline-offset:-3px; }
-:is(.sidebar,.sidebar-content) :is(.track-button,.lesson-nav-item,.dataset-item).is-active { background:#164c50; color:#bcfff2; border-radius:10px; }
-.lab-picker summary { list-style:none; }
-.lab-picker summary::after { content:'⌄'; margin-left:auto; }
-.lab-picker[open] summary::after { transform:rotate(180deg); }
-.lab-picker summary small { display:block; color:#bbd1df; font-weight:400; }
-.lab-picker[open] :is(.lesson-list,.dataset-list) { margin-top:6px; }
-
 :is(.sidebar,.sidebar-content) > .student-identity { margin:0; border-radius:12px; padding:10px 12px; }
 :is(.sidebar,.sidebar-content) > :is(.sidebar-brand,.brand-block) {
   padding:0 4px; min-height:42px; margin:0 0 16px; border:0;
 }
 :is(.sidebar,.sidebar-content) :is(.brand-name,.sidebar-brand-copy strong) { font:700 15px/1.25 system-ui,sans-serif; }
 .sidebar .sidebar-navigation-scroll { margin-top:0; padding:0; }
-.sidebar .sidebar-track-picker,.sidebar-content .lab-picker {
-  border:none; margin:0 0 10px; padding:0; background:none;
-}
-.sidebar .sidebar-track-current { flex:1; min-width:0; }
-.sidebar .sidebar-track-current small,.lab-picker summary small { font:500 12px/1.5 system-ui,sans-serif; color:#bcd1de; }
-.sidebar .sidebar-track-current strong { font:600 14px/1.4 system-ui,sans-serif; }
-.sidebar-content .lab-picker summary span { min-width:0; overflow-wrap:anywhere; }
-.sidebar-content .lab-picker .lesson-list { max-height:35dvh; overflow-y:auto; }
-.sidebar-content .lab-picker summary::-webkit-details-marker { display:none; }
 @media (max-height:620px) {
   nav.sidebar:has(.lab-day) { overflow-y:auto; }
   .sidebar .sidebar-navigation-scroll { flex:none; overflow:visible; }
 }
+.lab-icon {display:block;flex:none;vertical-align:middle}
+.lab-navigation {flex:none;min-width:0;margin:0 0 16px;font:500 14px/1.4 system-ui,sans-serif;color:#f4fbff}
+.lab-path summary,.lab-path-options button,.lab-lesson-field {
+  display:flex;align-items:center;width:100%;box-sizing:border-box;gap:10px;text-align:left;cursor:pointer;font:inherit;color:inherit;
+}
+.lab-navigation .lab-path summary {
+  display:grid;grid-template-columns:46px minmax(0,1fr) 18px;gap:3px 9px;list-style:none;background:#144953;border:1px solid #368984;border-radius:14px;min-height:84px;padding:14px 12px;
+}
+.lab-path summary::-webkit-details-marker {display:none}
+.lab-path summary:hover,.lab-path[open] summary {background:#155961}
+.lab-path-options button>span {flex:1;min-width:0;overflow-wrap:anywhere}
+.lab-path-symbol {grid-row:1/3;width:46px;height:46px;display:grid;place-items:center;flex:none;border-radius:12px;background:#82ebd4;color:#0c3b42}
+.lab-path summary small {grid-area:1/2;align-self:end;color:#b4ebe2;font:600 12px/1.35 system-ui}
+.lab-path summary strong {grid-area:2/2/3/4;align-self:start;font:720 18px/1.22 system-ui;overflow-wrap:anywhere}
+.lab-path summary>.lab-icon {grid-area:1/3}
+.lab-path[open] summary>.lab-icon {transform:rotate(180deg)}
+.lab-path-options {margin-top:5px;border:1px solid #34516a;border-radius:12px;padding:4px;background:#112a3e;max-height:35dvh;overflow-y:auto;scrollbar-width:thin}
+.lab-path-options button {background:none;border:0;border-radius:8px;min-height:42px;padding:8px 10px}
+.lab-path-options button:is([aria-selected=true],[aria-pressed=true]) {background:#164f54;color:#adf8e9}
+.lab-path-options button:hover,.lab-lesson-field:hover {background:#23445b}
+.lab-path-options small {display:block;color:#bcd3e2;font-size:12px}
+.lab-navigation .lab-lesson {display:block;margin:0 0 0 10px;padding:12px 0 0 12px;border-left:2px solid #367974;position:relative}
+.lab-lesson-label {display:block;color:#c3d6e5;font:500 12px/1.4 system-ui;margin-bottom:6px;overflow-wrap:anywhere}
+.lab-lesson-label b {color:#9fe9dc}
+.lab-lesson-field {position:relative;background:#1a344a;border:1px solid #517086;border-radius:9px;padding:10px;min-height:44px}
+.lab-lesson-field::before {content:'';position:absolute;right:100%;top:50%;width:14px;border-top:2px solid #367974}
+.lab-lesson-field>span {flex:1;overflow-wrap:anywhere;font:600 14px/1.4 system-ui}
+.lab-lesson-field select {position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;color:#142d40;background:white;font:16px system-ui}
+.lab-lesson-field:focus-within {outline:2px solid #7de6d4;outline-offset:2px}
+
+.lab-navigation {container-type:inline-size}
+@container(max-width:210px) {
+  .lab-navigation .lab-path summary {grid-template-columns:36px 1fr 18px;padding:10px;gap:7px}
+  .lab-path-symbol {grid-row:1;width:36px;height:36px}
+  .lab-path summary small {align-self:center}
+  .lab-path summary strong {grid-area:2/1/3/4;font-size:17px}
+}
+.sidebar-content .sidebar-utility {display:flex;align-items:center;gap:8px}
+.sidebar-content .lab-exam-link {margin-bottom:0}

@@ -9,8 +9,11 @@ test('exposes landmarks and labels for the editor workflow', { timeout: 20000 },
   expect(screen.getByRole('main')).toBeInTheDocument();
   await user.click(screen.getByLabelText('Wybierz ścieżkę'));
   await user.click(screen.getByRole('tab', { name: 'CSS 6' }));
-  await user.click(screen.getByRole('button', { name: 'Zadanie', exact: true }));
-  expect(screen.getByLabelText('Edytor index.html')).toBeInTheDocument();
-  await user.click(screen.getAllByRole('button', { name: 'Pokaż podgląd' })[0]);
-  expect(screen.getByRole('complementary', { name: 'Podgląd i diagnostyka' })).toBeInTheDocument();
+  const lessons = screen.getByRole('combobox', { name: 'Wybierz lekcję' });
+  expect(lessons.options).toHaveLength(6);
+  await user.selectOptions(lessons, 'css-selectors');
+  expect(screen.getByRole('heading', { name: 'Selektory i kaskada', level: 1 })).toBeInTheDocument();
+  await user.click(screen.getByRole('tab', {name:'styles.css'}));
+  expect(screen.getByLabelText('Edytor styles.css')).toBeInTheDocument();
+  expect(screen.getByRole('region', {name:'Podgląd na żywo'})).toBeInTheDocument();
 });
