@@ -13,7 +13,7 @@ const html = [
 ];
 const css = [
   ['Zasięg koloru', 'Znasz już strukturę HTML. Sprawdź, co dziecko odziedziczy po rodzicu.', '.box { color: navy; background: gold; }', 'Jaki kolor będzie miał tekst w akapicie bez własnej reguły?', 'Granatowy', 'Złoty', 'color przechodzi na potomków. background maluje powierzchnię rodzica.'],
-  ['Kaskada', 'Dodaj wyjątek do wspólnego stylu i sprawdź, która reguła wygra.', '#note { color: teal; } .box { color: red; }', 'Jaki kolor ma element z id note i klasą box?', 'Turkusowy', 'Czerwony', 'Identyfikator ma większą specyficzność niż klasa, mimo kolejności.'],
+  ['Od klasy do reguły', 'Znajdź w HTML atrybut class. Każde słowo w nim to osobna klasa. W CSS przed jej nazwą wpisz kropkę.', '.box { color: teal; }', 'Który element wybierze .box?', '<p class="box active">', '<p id="box">', 'Pierwszy akapit ma dwie klasy, box i active. Drugi ma identyfikator box, więc pasuje do #box.'],
   ['Skala pisma', 'Po wybraniu elementu dopasuj rytm tekstu do rozmiaru liter.', '.box { font-size: 20px; line-height: 1.4; }', 'Ile miejsca zajmie jedna linia?', '28 px', '20 px', 'Mnożnik 1,4 działa na rozmiar pisma.'],
   ['Rozmiar karty', 'Do miejsca na tekst dolicz wypełnienie po obu stronach.', '.box { box-sizing: content-box; width: 100px; padding: 8px; }', 'Ile wynosi szerokość bez marginesów i obramowania?', '116 px', '108 px', 'Do 100 px dochodzi po 8 px z lewej i prawej.'],
   ['Układ odniesienia', 'Skoro znasz granice karty, przypnij znacznik do jej rogu.', '.box { position: relative; } .box span { position: absolute; right: 0; }', 'Do czego przylega span wewnątrz karty?', 'Do prawej krawędzi karty', 'Do brzegu okna', 'Pozycjonowany rodzic wyznacza obszar odniesienia.'],
@@ -60,7 +60,7 @@ const cssFollowups = [
     ['Pojedynczy komunikat', 'Wybierz tylko jeden element w grupie.', '.box span { color: red; }', 'Czy czerwony będzie także tekst obok span?', 'Nie', 'Tak', 'Reguła wybiera span, a nie cały kontener.'],
   ],
   [
-    ['Kolejność reguł', 'Oba selektory mają tę samą wagę.', '.box { color: red; } .box { color: blue; }', 'Który kolor wygra?', 'Niebieski', 'Czerwony', 'Przy tej samej wadze wygrywa późniejsza reguła.'],
+    ['Która reguła wygra?', 'Najpierw sprawdź, które reguły pasują. Jeśli obie ustawiają kolor, porównaj ich specyficzność.', '#note { color: teal; } .box { color: red; }', 'Jaki kolor ma element z id="note" i class="box"?', 'Turkusowy', 'Czerwony', 'Obie reguły pasują. W tym arkuszu identyfikator ma większą specyficzność niż klasa. Przy remisie wygrałaby późniejsza reguła.'],
     ['Dwie klasy', 'Element ma klasy box i active.', '.box.active { color: green; } .box { color: red; }', 'Co zobaczysz?', 'Zielony tekst', 'Czerwony tekst', 'Dwie klasy przeważają nad jedną.'],
   ],
   [

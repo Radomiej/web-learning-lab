@@ -1,0 +1,17 @@
+.selector-lab {margin:14px 0;overflow-wrap:anywhere;line-height:1.5;color:#18364b;background:white}
+.selector-lab h2 {font-size:clamp(18px,3vw,23px)}
+.selector-options,.selector-rule {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.selector-options button,.selector-rule input,.selector-lab code {font:600 15px/1.5 ui-monospace,monospace}
+.selector-options button,.selector-rule input {border:1px solid #9dbdc6;border-radius:8px;background:white;color:#13445b;padding:8px 12px}
+.selector-options button {cursor:pointer;white-space:pre}
+.selector-options button[aria-pressed=true] {background:#056965;color:white;border-color:#056965}
+.selector-lab :focus-visible {outline:3px solid #ed9220;outline-offset:2px}
+.selector-rule {background:#122d41;border-radius:10px 10px 0 0;padding:10px 14px;margin-top:12px}
+.selector-rule input {width:19ch;max-width:100%;box-sizing:border-box;color:#075d5b}
+.selector-rule code {color:#b4f4e3}
+.selector-lines {padding:8px 0;border:1px solid #cfdee5}
+.selector-lines>div {display:grid;grid-template-columns:24px minmax(0,1fr);padding:4px 10px}
+.selector-lines code {font-weight:400}
+.selector-lines .is-hit {background:#d6f7ee;color:#005e5e;box-shadow:inset 4px 0 teal}
+.selector-response {border-radius:0 0 10px 10px;background:#eff5f8;padding:12px}
+.selector-response strong {display:inline-block;color:#075d5b;margin-right:10px}

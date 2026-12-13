@@ -74,7 +74,7 @@ export const cssGdTasks = {
       title: 'Identyfikator bije klasę',
       goal: 'Przedmiot `id="legendary"` ma świecić mocniej niż reszta. Dodaj regułę `#legendary` z kolorem `#f6e3a1` i `font-weight: 700` — selektor id jest mocniejszy niż `.item`.',
       html: '<main>\n  <h1>Ekwipunek</h1>\n  <ul class="inventory">\n    <li class="item">Miecz krótki</li>\n    <li class="item rare" title="Rzadki przedmiot">Smocza łuska</li>\n    <li class="item" id="legendary">Kosa Świtu</li>\n  </ul>\n  <p class="hint">Rzadki przedmiot ma opis po najechaniu.</p>\n</main>',
-      cssStarter: css('body {\n  background-color: #07090d;\n  color: #d8d2c4;\n}\n\n.item {\n  color: #d8d2c4;\n}\n\n.rare {\n  color: #8fb8ff;\n}\n\n/* TODO: dodaj regułę #legendary */'),
+      cssStarter: css('body {\n  background-color: #07090d;\n  color: #d8d2c4;\n}\n\n.item {\n  color: #d8d2c4;\n}\n\n.rare {\n  color: #8fb8ff;\n}\n\n/* TODO: wyróżnij Kosę Świtu */'),
       cssSolution: css('body {\n  background-color: #07090d;\n  color: #d8d2c4;\n}\n\n.item {\n  color: #d8d2c4;\n}\n\n.rare {\n  color: #8fb8ff;\n}\n\n#legendary {\n  color: #f6e3a1;\n  font-weight: 700;\n}'),
       checks: [
         ['elementExists', 'Zachowaj HTML: element `id="legendary"` w `.inventory`.', { selector: 'ul.inventory > li#legendary' }],
@@ -86,7 +86,7 @@ export const cssGdTasks = {
       title: 'Atrybut i najechanie',
       goal: 'Które przedmioty mają podpowiedź w atrybucie title? Tylko te otocz ciągłą ramką 2 px w kolorze #8fb8ff. Po najechaniu na dowolny przedmiot pokaż tło rgba(224, 176, 74, 0.15).',
       html: '<main>\n  <h1>Ekwipunek</h1>\n  <ul class="inventory">\n    <li class="item">Miecz krótki</li>\n    <li class="item rare" title="Rzadki przedmiot">Smocza łuska</li>\n    <li class="item" id="legendary">Kosa Świtu</li>\n  </ul>\n  <p class="hint">Rzadki przedmiot ma opis po najechaniu.</p>\n</main>',
-      cssStarter: css('body {\n  background-color: #07090d;\n  color: #d8d2c4;\n}\n\n.item {\n  color: #d8d2c4;\n}\n\n.rare {\n  color: #8fb8ff;\n}\n\n#legendary {\n  color: #f6e3a1;\n  font-weight: 700;\n}\n\n/* TODO: dodaj reguły .item[title] i .item:hover */'),
+      cssStarter: css('body {\n  background-color: #07090d;\n  color: #d8d2c4;\n}\n\n.item {\n  color: #d8d2c4;\n}\n\n.rare {\n  color: #8fb8ff;\n}\n\n#legendary {\n  color: #f6e3a1;\n  font-weight: 700;\n}\n\n/* TODO: wyróżnij przedmioty z opisem i dodaj efekt najechania */'),
       cssSolution: css('body {\n  background-color: #07090d;\n  color: #d8d2c4;\n}\n\n.item {\n  color: #d8d2c4;\n}\n\n.rare {\n  color: #8fb8ff;\n}\n\n#legendary {\n  color: #f6e3a1;\n  font-weight: 700;\n}\n\n.item[title] {\n  border: 2px solid #8fb8ff;\n}\n\n.item:hover {\n  background-color: rgba(224, 176, 74, 0.15);\n}'),
       checks: [
         ['elementExists', 'Zachowaj HTML: `.item` z atrybutem `title`.', { selector: '.item[title]' }],

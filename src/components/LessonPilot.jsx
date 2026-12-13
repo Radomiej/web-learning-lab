@@ -1,3 +1,4 @@
+import SelectorLab from './SelectorLab.jsx';
 import StyleComparison from './StyleComparison.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import {lessonBridge} from '../data/coursePractice.js';
@@ -151,6 +152,7 @@ export default function LessonPilot({
       ))}
     </nav>
 
+    {["css-selectors", "css-gd-menu-selectors"].includes(lesson.id) && <SelectorLab key={`selector-${activeTask.id}`} track={lesson.track} step={taskIndex} />}
     {lesson.track === 'css-gd' && <StyleComparison key={`compare-${activeTask.id}`} order={lesson.order - 1000}
       mode={activeTask.mode} title={learning.title} text={<Terms text={learning.text} />} />}
     {practice && <section className="pilot-disclosure pilot-disclosure-body" key={activeTask.id}>
