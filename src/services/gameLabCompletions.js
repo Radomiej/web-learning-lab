@@ -16,6 +16,7 @@ const methodSnippet=m=>`${m.name}(${m.parameters.map((p,i)=>'${'+(i+1)+':'+param
 
 export const callableMembers = new Set(['nearby','nearest','directionTo','shootRadial','findPath','moveTo','polyline','quadratic','cubic','circle','getPoint','getTangent','getLength','getPointAtDistance','restart','call','delay','onCancel','anyTag','withoutTag','drawLine','flame','embers','setPoints','getPoints','burst','getParticleCount','query','findAll','getObjectsInLayer','getPointerWorldPosition','named','tagged','with','onLayers','activeOnly','all','first','bit','combine','resetVerticalMotion',
   'walk', 'run', 'stop', 'setRunning', 'isWalk', 'isRunning', 'jump', 'isGrounded', 'steer',
+  'getDirection', 'asTrigger', 'randomOutside', 'ifNear', 'then', 'otherwise', 'getAction',
   'createObject', 'find', 'setPosition', 'addComponent', 'getComponent', 'removeComponent',
   'destroy', 'onCreate', 'onUpdate', 'onDrawUI', 'onDestroy', 'onCollision', 'onTrigger',
   'circle', 'drawCircle', 'isKeyDown', 'isKeyPressed', 'drawRect', 'drawText', 'drawTileMap', 'drawSprite', 'move',
@@ -53,8 +54,17 @@ function entryCompletion(monaco, model, position, item) {
   });
 }
 
-function memberOwner(source, suffix) {
-  if (/\bGameLab\.(Assets|InputManager|UIAnchor|ShapeRenderer|Keys|Layers|ParticleEmitter2D)\.$/.test(suffix)) return suffix.match(/GameLab\.(\w+)\.$/)[1];
+function memberOwner(source, suffix, depth=0) {
+  if (/\bGameLab\.(Assets|InputManager|UIAnchor|ShapeRenderer|Keys|Layers|BrainAction|ParticleEmitter2D)\.$/.test(suffix)) return suffix.match(/GameLab\.(\w+)\.$/)[1];
+  if (depth < 8 && suffix.endsWith(').')) {
+    const call = callContext(suffix.slice(0,-2));
+    if (call && /\.\s*$/.test(call.prefix)) {
+      const owner = memberOwner(source,call.prefix,depth+1);
+      const method = apiMembers(catalog,owner).find(m=>m.name===call.name && m.kind==='method');
+      const result = method?.signature?.split('(')[0].trim().split(/\s+/).at(-2);
+      if (gameLabMembers[result]) return result;
+    }
+  }
   if (/\bGameLab\.Tweens\.$/.test(suffix)) return 'Tweens';
   if (/\.transform\.(?:scale|visualOffset)\.$/.test(suffix)) return 'Vector2';
   if (/\.transform\.$/.test(suffix)) return 'Transform';
@@ -74,7 +84,7 @@ function memberOwner(source, suffix) {
   const escaped = receiver.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const expression = [...source.matchAll(new RegExp(`(?:const|let|var)\\s+${escaped}\\s*=\\s*([^;\\n]+)`, 'g'))].at(-1)?.[1];
   if (!expression) return null;
-  const component = expression.match(/(?:getComponent\(\s*|new\s+)(?:GameLab\.)?(\w+)/)?.[1];
+  const component = expression.match(/(?:(?:getComponent|requireComponent)\(\s*|new\s+)(?:GameLab\.)?(\w+)/)?.[1];
   if (component && gameLabMembers[component]) return component;
   if (/\.(?:createObject|find)\(/.test(expression)) return 'GameObject';
   return null;

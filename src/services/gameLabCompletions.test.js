@@ -30,6 +30,16 @@ function labels(source, workspace) {
   return provideGameLabCompletions(monaco, modelFor(source, workspace), position, 'game-dev-701-guided').suggestions;
 }
 
+test('completes actor decisions, target layers, vectors and offscreen spawns',()=>{
+  const names=s=>labels(s).map(item=>item.label);
+  const brain='const brain = enemy.addComponent(new GameLab.Brain2D()); brain.';
+  expect(names(brain+'ifNear(GameLab.Layers.PLAYER, Math.max(50,90)).')).toContain('then');
+  expect(names('GameLab.BrainAction.')).toEqual(['ESCAPE','STOP','CHASE']);
+  expect(names('const body = this.requireComponent(GameLab.CharacterController2D); body.getDirection().')).toContain('normalized');
+  expect(labels('const camera = new GameLab.Camera2D(); camera.').find(item=>item.label==='randomOutside').detail).toBe('randomOutside(margin)');
+  expect(labels(brain).find(item=>item.label==='ifNear').detail).toBe('ifNear(layers, radius)');
+});
+
 test('suggests actual exported GameLab classes and run entrypoint', () => {
   const suggestions = labels('GameLab.');
   expect(suggestions.map(item => item.label)).toEqual(expect.arrayContaining([

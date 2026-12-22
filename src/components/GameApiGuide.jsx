@@ -7,7 +7,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { gameLabApi, gameLabAssetGroups, gameLabAssets, gameLabComponentGroups, gameLabMemberDocs, gameLabMembers } from '../data/gameLabApi.js';
 import { callableMembers } from '../services/gameLabCompletions.js';
-import { gameGenreGuides } from '../data/gameGenreGuides.js';
+import ShooterGuide from './ShooterGuide.jsx';
+import { arenaGuide, gameGenreGuides } from '../data/gameGenreGuides.js';
 import { Code } from '../../shared/lab-game-v2/editor/CodeExample.jsx';
 
 const example = `class MyGame extends GameLab.Game {
@@ -57,6 +58,7 @@ function AssetIcon({ asset }) {
 }
 
 export default function GameApiGuide() {
+  const [arenaStep,setArenaStep] = useState(0);
   const [open, setOpen] = useState(false);
   const dialogRef = useRef(null);
   const triggerRef = useRef(null);
@@ -64,7 +66,8 @@ export default function GameApiGuide() {
   useEffect(() => {
     const openEntry = ({ detail }) => {
       returnFocus.current = detail?.trigger ?? null;
-      setSection('reference');
+      setSection(detail?.section==='genres'?'genres':'reference');
+      if (Number.isInteger(detail?.arenaStep) && arenaGuide.steps[detail.arenaStep]) setArenaStep(detail.arenaStep);
       setCategory('Wszystko');
       setQuery(detail?.entry ?? '');
       setOpen(true);
@@ -172,8 +175,10 @@ export default function GameApiGuide() {
           {!assetGroups.length && <p>Nie znaleziono grafiki pasującej do filtra.</p>}
         </div>
       </div> : section === 'architecture' ? <div className="game-api-start"><h3>Obiekt + komponenty = zachowanie</h3><p>Scena dziedziczy po <code>GameLab.Game</code>. Obiekt przechowuje pozycję, a komponenty dodają wygląd, ruch, kolizje i reguły gry.</p><h3>Cykl życia</h3><p><code>onCreate()</code> przygotowuje stan raz. <code>onUpdate(delta)</code> aktualizuje go co klatkę. Czas podajemy w sekundach, prędkość w pikselach na sekundę.</p><h3>Kamera i HUD</h3><p><code>Camera2D</code> przesuwa widok świata, nie pozycje obiektów. Tekst interfejsu używa <code>TextRenderer</code> w przestrzeni ekranu.</p><h3>Twoje pliki</h3><p>W <code>game.js</code> uruchom scenę. Własne komponenty trzymaj w folderze <code>components/</code> i importuj jako moduły JavaScript. Canvas jest wynikiem pracy silnika, nie miejscem przechowywania reguł gry.</p></div> : section === 'genres' ? <div className="game-api-start game-genre-guides">
+        <ShooterGuide guide={arenaGuide} index={arenaStep} setIndex={setArenaStep}/>
+        <h3>Inne rodzaje gier</h3>
         <p>Każdy poradnik pokazuje kolejność budowy, miejsce wklejenia kodu i widoczny efekt. <code>GameLab.Game</code>, obiekty i komponenty API są wbudowane; klasy PlayerInput, Health, EnemyAI, Loot i Goal tworzysz w projekcie.</p>
-        {gameGenreGuides.map(guide => <section className="game-component-group" key={guide.id}><h3>{guide.title}</h3><p>{guide.description}</p>{guide.steps.map(step => <article key={step.title}><h4>{step.title}</h4><p>{step.text}</p>{step.code && <pre><code><Code code={step.code}/></code></pre>}<p><strong>Efekt:</strong> {step.effect}</p></article>)}</section>)}
+        {gameGenreGuides.filter(guide=>guide.id!=='shooter').map(guide => <section className="game-component-group" key={guide.id}><h3>{guide.title}</h3><p>{guide.description}</p>{guide.steps.map(step => <article key={step.title}><h4>{step.title}</h4><p>{step.text}</p>{step.code && <pre><code><Code code={step.code}/></code></pre>}<p><strong>Efekt:</strong> {step.effect}</p></article>)}</section>)}
       </div> : <div className="game-api-reference">
         <div className="game-api-search-row">
           <label>Wyszukaj klasę lub metodę<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="np. Sprite, move, kolizje" /></label>

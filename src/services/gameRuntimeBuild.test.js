@@ -19,6 +19,10 @@ test('minified production engine still serializes into a self-contained iframe s
     const lab = isolated.GameLab;
     expect(lab.Keys.SPACE).toBe('Space');
     expect(Object.isFrozen(lab.Keys)).toBe(true);
+    const brain=new lab.Brain2D();
+    expect(brain.ifNear(lab.Layers.PLAYER,90).then(lab.BrainAction.ESCAPE)).toBe(brain);
+    expect(Object.isFrozen(lab.BrainAction)).toBe(true);
+    expect(typeof lab.Camera2D.prototype.randomOutside).toBe('function');
     for(const name of ['TopDownCharacterController2D','PlatformerCharacterController2D','ObstacleAvoidance2D'])expect(new lab[name]()).toBeInstanceOf(lab.Component);
     for(const name of ['FollowTarget2D','FleeTarget2D','FlankTarget2D'])expect(new lab[name](null)).toBeInstanceOf(lab.Component);
     expect(new lab.KeyDoublePressed('e',()=>{}).maxDelaySeconds).toBe(.3);

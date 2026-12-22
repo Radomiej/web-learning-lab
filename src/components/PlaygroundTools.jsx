@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { MAX_GAME_PROJECT_BYTES, parseGameProject, serializeGameProject } from '../services/gameProjectTransfer.js';
+import { shooterProject } from '../data/shooterProject.js';
 
 export default function PlaygroundTools({ project, onImport }) {
   const inputRef = useRef(null);
@@ -38,6 +39,15 @@ export default function PlaygroundTools({ project, onImport }) {
   return <div className="playground-tools">
     <p>Twórz własne komponenty i uruchamiaj grę. Kopia JSON zawiera HTML, CSS, JavaScript oraz wszystkie dodane pliki.</p>
     <div className="playground-tools-actions">
+      <button className="button button--secondary" type="button" disabled={reading} onClick={()=>{
+        if (!window.confirm('Zastąpić pliki własnej gry przykładem „Arena strzelców”? Wyeksportuj wcześniej kopię projektu.')) return;
+        onImport({...shooterProject, files: {...shooterProject.files}});
+        setStatus('Arena strzelców · Kliknij planszę. WASD porusza postacią, spacja strzela, R po przegranej zaczyna nową rundę.');
+      }}>Wczytaj Arenę strzelców</button>
+      <button className="button button--ghost" type="button" aria-haspopup="dialog"
+        onClick={event=>window.dispatchEvent(new CustomEvent('web-lab-open-api-guide',{
+          detail:{section:'genres',trigger:event.currentTarget},
+        }))}>Jak zrobić strzelankę?</button>
       <button className="button button--secondary" type="button" onClick={exportProject}>Eksportuj JSON</button>
       <button className="button button--ghost" type="button" disabled={reading} onClick={() => {
         if (window.confirm('Import zastąpi pliki bieżącego projektu. Wyeksportuj je wcześniej, jeśli chcesz zachować kopię.')) inputRef.current?.click();

@@ -40,7 +40,7 @@ GameLab.run(MyGame, { canvas: '#game' });
 
 export const playgroundLesson = createLesson({
   id: 'playground-game', track: 'playground', order: 801,
-  title: 'Własna gra', summary: 'Pusty projekt, pełne API GameLab i miejsce na Twoje pomysły.',
+  title: 'Własna gra', summary: 'Zacznij od pustego projektu lub wczytaj Arenę strzelców i zmieniaj jej kod.',
   runtime: 'game-js', starter: playgroundProject,
   tasks: [{ id: 'playground-game-project', mode: 'playground', title: 'Własny projekt', starter: playgroundProject, checks: [] }],
 });

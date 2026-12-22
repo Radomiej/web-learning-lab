@@ -434,7 +434,7 @@ export const gameDevTaskLearning = {
     'const d = Math.hypot(dx, dy);\nif (d > 150) return;',
     'Oddal gracza poza 150 px i przybliż z powrotem — obserwuj moment startu pościgu.',
     'Nic — poza zasięgiem wróg czeka. Pościg wznawia się po wejściu w 150 px.',
-    { board: { kind: 'chase', mode: 'range' } },
+    { board: { kind: 'chase', mode: 'detect' } },
   ),
   'g2d.enemy-tactics.modified': note(
     'Jak podejść gracza z boku?',

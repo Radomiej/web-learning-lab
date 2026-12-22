@@ -1,0 +1,28 @@
+.arena-guide { overflow-wrap: anywhere; }
+.arena-guide nav { display:flex; flex-wrap:wrap; gap:5px; }
+.arena-guide nav button { padding:7px 10px; font-size:13px; font-weight:600; color:var(--ink-700); border:1px solid var(--line); border-radius:7px; background:white; }
+.arena-guide nav [aria-current] { background:#086c63; color:white; border-color:#086c63; }
+.arena-guide h4 { display:flex; justify-content:space-between; gap:4px 12px; flex-wrap:wrap; margin:18px 0 0; font-size:14px; }
+.arena-guide h4 span { font-size:12px; color:var(--ink-500); }
+.arena-guide summary { cursor:pointer; padding:6px 0; font-weight:600; color:#086c63; }
+.arena-guide details { border-top:1px solid var(--line); }
+.arena-guide pre { white-space:pre-wrap; overflow-wrap:anywhere; }
+.arena-pair { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 3fr); gap:12px; align-items:start; }
+.arena-guide .arena-pair pre { margin:0; }
+.arena-demo { display:grid; padding:12px; background:#102f45; color:white; border-radius:10px; gap:4px; }
+.arena-demo label { display:grid; font-size:13px; font-weight:600; }
+.arena-demo input { width:100%; margin:6px 0; accent-color:#68f3de; }
+.arena-demo output { font:600 13px/1.5 var(--mono); color:#8ef3dc; }
+.arena-demo svg { width:100%; }
+.arena-demo text { font-size:13px; fill:white; text-anchor:middle; }
+.arena-demo .arena-camera text { font-size:39px; }
+.arena-demo small { color:#d5e8f4; line-height:1.55; }
+@media(max-width:780px) {
+  .arena-pair { grid-template-columns:minmax(0,1fr); }
+  .arena-guide nav button { padding:6px 8px; }
+}
+
+.arena-guide h3 { margin-top: 0; }
+.arena-guide h4 code { color: #086c63; }
+.arena-guide nav button { cursor: pointer; }
+.arena-guide p { margin: 10px 0 16px; }

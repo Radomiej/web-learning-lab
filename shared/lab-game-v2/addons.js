@@ -19,6 +19,78 @@ export function createAddons(types) {
       controller.move(direction.x,direction.y,this.speed);const sprite=this.getComponent(Sprite);if(sprite&&direction.x!==0)sprite.flipX=direction.x<0;
     }
   }
+  const BrainAction = Object.freeze({ ESCAPE: 'ESCAPE', STOP: 'STOP', CHASE: 'CHASE' });
+  function checkLayers(layers) {
+    if (!Number.isInteger(layers) || layers <= 0 || layers > 0x7fffffff)
+      throw new Error('Brain2D wymaga warstwy celu, np. GameLab.Layers.PLAYER.');
+  }
+  function checkAction(action) {
+    if (!Object.values(BrainAction).includes(action)) throw new Error('Wybierz akcję z GameLab.BrainAction.');
+  }
+  class Brain2D extends Steering2D {
+    constructor() {
+      super(null);
+      this.rules = [];
+      this.pending = null;
+      this.action = BrainAction.STOP;
+    }
+    getAction() { return this.action; }
+    checkComplete() {
+      if (this.pending) throw new Error('Po ifNear dodaj .then(GameLab.BrainAction.ESCAPE), STOP lub CHASE.');
+    }
+    ifNear(layers, radius) {
+      this.checkComplete();
+      if (this.rules.at(-1)?.radius === Infinity) throw new Error('Umieść otherwise na końcu reguł Brain2D.');
+      checkLayers(layers);
+      if (!Number.isFinite(radius) || radius < 0) throw new Error('Podaj odległość w pikselach od 0 wzwyż.');
+      this.pending = { layers, radius };
+      return this;
+    }
+    then(action) {
+      if (!this.pending) throw new Error('Przed then dodaj ifNear(warstwa, odległość).');
+      checkAction(action);
+      this.rules.push({ ...this.pending, action });
+      this.pending = null;
+      return this;
+    }
+    otherwise(layers, action) {
+      this.checkComplete();
+      if (this.rules.at(-1)?.radius === Infinity) throw new Error('Brain2D ma już regułę otherwise.');
+      checkLayers(layers);
+      checkAction(action);
+      this.rules.push({ layers, radius: Infinity, action });
+      return this;
+    }
+    onUpdate() {
+      this.checkComplete();
+      this.target = null;
+      this.action = BrainAction.STOP;
+      let lastLayers, nearest, distance;
+      for (const rule of this.rules) {
+        if (rule.layers !== lastLayers) {
+          lastLayers = rule.layers;
+          nearest = null;
+          distance = Infinity;
+          for (const other of this.game.getObjectsInLayer(rule.layers)) {
+            if (other === this.gameObject || !other.active || !other.getComponent(Collider2D)?.enabled) continue;
+            const d = Math.hypot(other.transform.x - this.transform.x, other.transform.y - this.transform.y);
+            if (d < distance) { nearest = other; distance = d; }
+          }
+        }
+        if (nearest && distance <= rule.radius) {
+          this.target = nearest;
+          this.action = rule.action;
+          break;
+        }
+      }
+      super.onUpdate();
+    }
+    direction(x, y, distance) {
+      if (this.action === BrainAction.CHASE) return new Vector2(x, y);
+      if (this.action === BrainAction.ESCAPE) return distance ? new Vector2(-x, -y) : new Vector2(1, 0);
+      return new Vector2();
+    }
+  }
   class FollowTarget2D extends Steering2D {
     constructor(target){super(target);this.stopDistance=32;}
     direction(x,y,distance){finite(this.stopDistance,'stop distance');return distance<=this.stopDistance?new Vector2():new Vector2(x,y);}
@@ -83,5 +155,5 @@ export function createAddons(types) {
     constructor(keys,action){super();if(!Array.isArray(keys)||!keys.length||!keys.every(keyValid)||typeof action!=='function')throw new Error('Keys and callback required');this.keys=[...keys];this.action=action;}
     onUpdate(){if(!this.keys.some(key=>this.game.input.isKeyDown(key)))this.action();}
   }
-  return {Steering2D,FollowTarget2D,FleeTarget2D,FlankTarget2D,ObstacleAvoidance2D,TopDownCharacterController2D,PlatformerCharacterController2D,KeyPressed,KeyDoublePressed,NoneOfKeysPressed};
+  return {Brain2D,BrainAction,Steering2D,FollowTarget2D,FleeTarget2D,FlankTarget2D,ObstacleAvoidance2D,TopDownCharacterController2D,PlatformerCharacterController2D,KeyPressed,KeyDoublePressed,NoneOfKeysPressed};
 }

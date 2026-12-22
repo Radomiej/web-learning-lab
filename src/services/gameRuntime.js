@@ -163,6 +163,14 @@ export function createGameLab(environment = {}, shared = { Assets, assetManifest
     }
     worldToScreen(point) { const view = this.getView(); return new Vector2(point.x-view.x,point.y-view.y); }
     screenToWorld(point) { const view = this.getView(); return new Vector2(point.x+view.x,point.y+view.y); }
+    randomOutside(margin) {
+      if (!Number.isFinite(margin) || margin <= 0)
+        throw new Error('Camera2D.randomOutside wymaga dodatniego marginesu w pikselach.');
+      const random = this.game.random;
+      const side = random.nextInt(0, 4);
+      if (side < 2) return this.screenToWorld(new Vector2(side === 0 ? -margin : Screen.width + margin, random.range(0, Screen.height)));
+      return this.screenToWorld(new Vector2(random.range(0, Screen.width), side === 2 ? -margin : Screen.height + margin));
+    }
     shake(strength, seconds) {
       finite(strength, 'Siła shake'); finite(seconds, 'Czas shake');
       if (strength < 0 || seconds < 0) throw new Error('Siła i czas shake nie mogą być ujemne.');
@@ -1069,7 +1077,7 @@ export function createGameLab(environment = {}, shared = { Assets, assetManifest
   for(const [name,type] of Object.entries(sequences))componentNames.set(type,name);
   for(const [name,type] of Object.entries(paths))componentNames.set(type,name);
   const addons=createAddons({Component,GameObject,Vector2,CharacterController2D,Sprite,Collider2D,CircleCollider2D});
-  for(const [name,type] of Object.entries(addons))componentNames.set(type,name);
+  for(const [name,type] of Object.entries(addons))if(typeof type==='function')componentNames.set(type,name);
   return { ...addons, ...effects, ...paths, ...sequences, ObjectQuery, NinePatch, FloatingText, Assets, Keys, UIAnchor, UITransform, Vector2, Random, ProgressBar, Button, Game, GameObject, Component, Transform, InputManager: Input, Input, Canvas, ShapeRenderer, Sprite, SpriteAnimator, TextRenderer, ControlsHint, Camera2D, Screen, TileMap, Pathfinder2D, Tween, Tweens, Collider2D, CircleCollider2D, Projectile2D, Layers, CharacterController2D, Song: audioKit.Song, Sequencer: audioKit.Sequencer, run, dispose, snapshot, evaluateScenario, assetsReady, get current() { return current; } };
 }
 

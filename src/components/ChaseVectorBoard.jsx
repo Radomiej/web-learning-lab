@@ -17,6 +17,12 @@ const normalizeExamples = [
   { label: 'Ten sam punkt', dx: 0, dy: 0 },
 ];
 const rangeExamples = [60, 120, 150].map(dx => ({ label: dx + ' px', dx, dy: 0 }));
+const detectExamples = [
+  {label:'100 px', dx:100, dy:0},
+  {label:'150 px', dx:150, dy:0},
+  {label:'200 px', dx:200, dy:0},
+  {label:'Po skosie', dx:140, dy:-60},
+];
 const format = new Intl.NumberFormat('pl', { maximumFractionDigits: 3 });
 const keySteps = new Map([
   ['ArrowLeft', [-10, 0]], ['ArrowRight', [10, 0]],
@@ -36,10 +42,13 @@ export default function ChaseVectorBoard({ mode = 'move' }) {
   const unitX = distance ? dx / distance : 0;
   const unitY = distance ? dy / distance : 0;
   const unitLength = Math.hypot(unitX, unitY);
-  const examples = mode === 'normalize' ? normalizeExamples : mode === 'range' ? rangeExamples : [];
+  const examples = {normalize:normalizeExamples, range:rangeExamples, detect:detectExamples}[mode] ?? [];
+  const detect = mode === 'detect';
+  const showRange = mode === 'range' || detect;
+  const canMove = distance > 0 && (detect ? distance <= 150 : distance < 120);
   const vectorLabel = mode === 'normalize'
     ? '(' + format.format(unitX) + '; ' + format.format(unitY) + ')'
-    : mode === 'range' ? format.format(distance) + ' px' : 'move()';
+    : showRange ? format.format(distance) + ' px' : 'move()';
   const inset = distance ? Math.min(30 / distance, 0.32) : 0;
   const middleX = (slime.x + player.x) / 2;
   const middleY = (slime.y + player.y) / 2;
@@ -68,15 +77,15 @@ export default function ChaseVectorBoard({ mode = 'move' }) {
   return <div className="pilot-vector-board">
     <p id={helpId}>Przeciągnij postać albo wybierz ją klawiszem Tab i użyj strzałek.</p>
     {examples.length > 0 && <div className="pilot-vector-presets" aria-label="Przykładowe pozycje" role="group">
-      {examples.map(({ label, dx, dy }) => (
-        <button type="button" key={label} className="button button--ghost"
-          onClick={() => setPositions({ slime: exampleSlime, player: { x: exampleSlime.x + dx, y: exampleSlime.y + dy } })}>
+      {examples.map(({ label, dx: exampleX, dy: exampleY }) => (
+        <button type="button" key={label} aria-pressed={dx===exampleX && dy===exampleY} className="button button--ghost"
+          onClick={() => setPositions({ slime: exampleSlime, player: { x: exampleSlime.x + exampleX, y: exampleSlime.y + exampleY } })}>
           {label}
         </button>
       ))}
     </div>}
     <svg ref={board} viewBox={`0 0 ${width} ${height}`} role="group" aria-label="Plansza wektora pościgu" aria-describedby={helpId}>
-      <defs><marker id={arrowId} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <defs><marker id={arrowId} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse">
         <path d="M0 0 7 3.5 0 7Z" fill="#66e1cd" />
       </marker></defs>
       {distance > 0 && <>
@@ -84,7 +93,9 @@ export default function ChaseVectorBoard({ mode = 'move' }) {
           stroke="#8198ad" strokeDasharray="5 5" fill="none" />
         <line x1={slime.x + dx * inset} y1={slime.y + dy * inset}
           x2={player.x - dx * inset} y2={player.y - dy * inset}
-          stroke="#66e1cd" strokeWidth="3" markerEnd={`url(#${arrowId})`} />
+          stroke={showRange && !canMove ? '#8198ad' : '#66e1cd'} strokeWidth="3"
+          markerStart={mode==='range' && canMove ? `url(#${arrowId})` : undefined}
+          markerEnd={!showRange || (detect && canMove) ? `url(#${arrowId})` : undefined} />
         <text className="pilot-vector-label" x={middleX} y={slime.y + 19} textAnchor="middle">dx = {dx}</text>
         <text className="pilot-vector-label" x={player.x + 48 * verticalLabelSide} y={middleY}
           dominantBaseline="middle" textAnchor={verticalLabelSide < 0 ? 'end' : 'start'}>dy = {dy}</text>
@@ -130,10 +141,10 @@ export default function ChaseVectorBoard({ mode = 'move' }) {
           <tr><th scope="row">Kierunek po</th><td>{vectorLabel}</td></tr>
           <tr><th scope="row">Długość po</th><td>{format.format(unitLength)}</td></tr>
         </>}
-        {mode === 'range' && <>
+        {showRange && <>
           <tr><th scope="row"><code>distance</code></th><td>{format.format(distance)} px</td></tr>
-          <tr><th scope="row"><code>distance &lt; 120</code></th><td>{String(distance < 120)}</td></tr>
-          <tr><th scope="row">Decyzja</th><td>{distance > 0 && distance < 120 ? 'Ucieka' : 'Stoi'}</td></tr>
+          <tr><th scope="row"><code>{detect ? 'distance > 150' : 'distance < 120'}</code></th><td>{String(detect ? distance > 150 : distance < 120)}</td></tr>
+          <tr><th scope="row">Decyzja</th><td>{canMove ? (detect ? 'Goni' : 'Ucieka') : 'Stoi'}</td></tr>
         </>}
       </tbody>
     </table>

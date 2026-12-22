@@ -7,6 +7,9 @@ const documented = new Map(gameLabApi.map(({ name, description }) => [
   name, { entry: name, summary: description.split('. ', 1)[0].replace(/\.?$/, '.') },
 ]));
 for (const [term, entry, summary] of [
+  ['getDirection', 'CharacterController2D.getDirection', 'Pamięta ostatni niezerowy kierunek ruchu.'],
+  ['randomOutside', 'Camera2D.randomOutside', 'Losuje punkt w świecie za krawędzią widoku.'],
+  ['ifNear', 'Brain2D.ifNear', 'Sprawdza odległość do najbliższego celu na podanej warstwie.'],
   ['move', 'CharacterController2D.move', 'Ustawia kierunek i prędkość ruchu obiektu.'],
   ['isKeyDown', 'InputManager.isKeyDown', 'Sprawdza, czy klawisz jest przytrzymany.'],
   ['isKeyPressed', 'InputManager.isKeyPressed', 'Wykrywa początek naciśnięcia klawisza.'],

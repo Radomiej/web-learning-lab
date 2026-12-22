@@ -4,7 +4,7 @@
   "revision": "2515638c45f8733b3d822d9eb38addda25e04bb1",
   "dirty": true,
   "hashes": {
-    "shared/lab-game-v2/addons.js": "291300a19395d6a7b864af653e0496687de0c14cbaf6c9405d4f262966cd657b",
+    "shared/lab-game-v2/addons.js": "bc4a5fb358c6dd9fe75f9077dbc6194d6dd832a8864de83dcb76cb9101ea43f2",
     "shared/lab-game-v2/API.md": "3350d09a319bd83f76286af0f4174a11b2b403b8a86e1919660d5815f4bc89ce",
     "shared/lab-game-v2/assets/Assets.java": "77b993eee8f39ba60099012cd07e04caee45ccdb17f629aabd7b7d012f5e7cc3",
     "shared/lab-game-v2/assets/Assets.js": "690401dfefa63e3aa7d1cc29cbf4f45a752dac004e8c236d6343232e56eb5c21",
@@ -19,7 +19,7 @@
     "shared/lab-game-v2/course/guidedStarters.js": "92a6f1d9d4527003913089b74138e99b45cb70a787e8b8dacc59b043a591b7c1",
     "shared/lab-game-v2/course/manifest.js": "2303c24a75c0b44b14bdfa6f978848a1c7fc58eeaf37355dda6fdabc9168de1f",
     "shared/lab-game-v2/course/manifest.json": "490d095bd366b759e9f45c18c0c281dfe5f4be73ec77cef6833e95d19a461f23",
-    "shared/lab-game-v2/editor/api-catalog.json": "f2b3ec4df9993b7219f8b8aae559caad6ebb5af30b7878cbbeedacd56aaead64",
+    "shared/lab-game-v2/editor/api-catalog.json": "6c80be6dfe3a6d20f6382566d3e68d1396b12255e537fcf13014d85675fa5f60",
     "shared/lab-game-v2/editor/apiSyntax.js": "f1bc4c87ed4ea6f184cd380e8d0e462d077f4c4cffca7dd2a4737892876bf317",
     "shared/lab-game-v2/editor/ChatMessage.css": "c545ed31678292cd8cd7852ed7b30d1febd7386b11eec13a1b87775711beaeb9",
     "shared/lab-game-v2/editor/ChatMessage.jsx": "12d568a62208de1316c78105e32219c18a090533404426c1c98d90be899abac2",

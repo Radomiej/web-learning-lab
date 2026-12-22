@@ -1,6 +1,22 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import GameApiGuide from './GameApiGuide.jsx';
 import GameDevTerms from './GameDevTerms.jsx';
+import PlaygroundTools from './PlaygroundTools.jsx';
+
+test('opens the shooter from Playground, preserves the step and shows the actual JavaScript rules',()=>{
+  render(<><GameApiGuide/><PlaygroundTools/></>);
+  const open=()=>fireEvent.click(screen.getByRole('button',{name:'Jak zrobić strzelankę?'}));
+  open();
+  fireEvent.click(screen.getByRole('button',{name:'5. Decyzja AI'}));
+  expect(document.querySelector('.arena-guide pre').textContent).toContain('.then(GameLab.BrainAction.ESCAPE)');
+  for(const [value,result] of [[0,'ESCAPE'],[90,'ESCAPE'],[91,'STOP'],[150,'STOP'],[151,'CHASE']]){
+    fireEvent.change(screen.getByRole('slider'),{target:{value}});
+    expect(document.querySelector('.arena-demo output')).toHaveTextContent(result);
+  }
+  fireEvent.click(screen.getByRole('button',{name:'Zamknij dokumentację'}));
+  open();
+  expect(screen.getByRole('button',{name:'5. Decyzja AI'})).toHaveAttribute('aria-current','step');
+});
 
 test('shows UI examples with real screenshots and separate panel, label and popup APIs',()=>{
  render(<GameApiGuide/>);fireEvent.click(screen.getByRole('button',{name:'Dokumentacja GameLab'}));fireEvent.click(screen.getByRole('button',{name:'Cookbooki'}));fireEvent.click(screen.getByRole('button',{name:'UI i przykłady'}));

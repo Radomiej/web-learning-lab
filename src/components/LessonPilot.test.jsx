@@ -1,9 +1,10 @@
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import LessonPilot from './LessonPilot.jsx';
 import { gameDevTaskLearning } from '../data/gameDevTaskLearning.js';
 
-afterEach(cleanup);
+beforeEach(()=>{ vi.spyOn(window, 'scrollTo').mockImplementation(()=>{}); });
+afterEach(()=>{ cleanup(); vi.restoreAllMocks(); });
 
 const learning = {
   title: 'Tytuł teorii',
@@ -29,6 +30,17 @@ const props = {
   onTaskChange: () => {}, onNextLesson: () => {},
   editor: <div>e</div>, preview: <div>p</div>, feedback: <div>f</div>, submission: <div>s</div>,
 };
+
+it('shows detection up to 150 px and checks both coordinates',()=>{
+  const task={id:'g2d.enemy-tactics.guided',title:'Zasięg',prompt:'Sprawdź odległość'};
+  const lesson={id:'g2d.enemy-tactics',track:'game-dev',tasks:[task]};
+  render(<LessonPilot {...props} lesson={lesson} activeTask={task} learning={gameDevTaskLearning[task.id]}/>);
+  const table=screen.getByRole('table',{name:'Zmienne pościgu'});
+  for(const [name,decision] of [['100 px','Goni'],['150 px','Goni'],['200 px','Stoi'],['Po skosie','Stoi']]){
+    fireEvent.click(screen.getByRole('button',{name}));
+    expect(table).toHaveTextContent(decision);
+  }
+});
 
 it('renders inline code spans in pilot texts', () => {
   const { container } = render(<LessonPilot {...props} />);

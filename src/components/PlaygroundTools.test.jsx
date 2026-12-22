@@ -5,6 +5,17 @@ import { serializeGameProject } from '../services/gameProjectTransfer.js';
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
+test('does not replace a project with the shooter until the student confirms',()=>{
+  const onImport=vi.fn();
+  vi.spyOn(window,'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+  render(<PlaygroundTools project={playgroundProject} onImport={onImport}/>);
+  const load=screen.getByRole('button',{name:'Wczytaj Arenę strzelców'});
+  fireEvent.click(load);
+  expect(onImport).not.toHaveBeenCalled();
+  fireEvent.click(load);
+  expect(onImport.mock.calls[0][0].files['components/Spawner.js']).toContain('new GameLab.Brain2D()');
+});
+
 test('imports the complete project and reports invalid JSON without invoking the updater', async () => {
   const onImport = vi.fn();
   render(<PlaygroundTools project={playgroundProject} onImport={onImport} />);

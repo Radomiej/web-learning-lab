@@ -11,6 +11,7 @@ import HtmlLessonExample from './HtmlLessonExample.jsx';
 import GameDevTerms from './GameDevTerms.jsx';
 import CameraBoard from './CameraBoard.jsx';
 import CanvasDrawBoard from './CanvasDrawBoard.jsx';
+import {arenaGuide} from '../data/gameGenreGuides.js';
 import ChaseVectorBoard from './ChaseVectorBoard.jsx';
 import CoordinateBoard from './CoordinateBoard.jsx';
 import ComponentToggleBoard from './ComponentToggleBoard.jsx';
@@ -113,6 +114,7 @@ export default function LessonPilot({
   lesson, activeTask, learning, completedTasks, onTaskChange, onNextLesson, editor, preview, feedback, submission, studentHtml, studentCss,
 }) {
   const heading = useRef(null);
+  const arenaStep = arenaGuide.steps.findIndex(step=>step.chapters.includes(lesson.id));
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [lesson.id]);
@@ -185,7 +187,13 @@ export default function LessonPilot({
               <ElementTree html={learning.visual.code} />
             </div>
           )}
-          <button type="button" className="pilot-return" onClick={focusTask}>Wróć do edytora ↓</button>
+          <div className="pilot-links">
+            {arenaStep>=0 && <button type="button" className="pilot-return" aria-haspopup="dialog"
+              onClick={event=>window.dispatchEvent(new CustomEvent('web-lab-open-api-guide', {
+                detail:{section:'genres',arenaStep,trigger:event.currentTarget},
+              }))}>Arena strzelców · {arenaGuide.steps[arenaStep].title} ↗</button>}
+            <button type="button" className="pilot-return" onClick={focusTask}>Wróć do edytora ↓</button>
+          </div>
         </div>
       </details>
       <details className="pilot-disclosure" key={`predict-${activeTask.id}`} open={lesson.track==='layout'}>
