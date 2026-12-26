@@ -508,7 +508,10 @@ export function createRuntimeBridge({ requestedSignals = [], runId = null } = {}
 `;
 }
 
+import { orbitPreviewScripts } from './orbitPreview.js';
+
 export function buildPreviewDocument(files = {}, options = {}) {
+  const orbit = orbitPreviewScripts(import.meta.env.DEV && import.meta.env.VITE_ORBIT_PREVIEW === '1');
   if (files.files) {
     const documentPath = options.documentPath || files.entry;
     const runtimeModule = documentPath === files.entry && files.runtime?.kind === 'react-cra'
@@ -522,7 +525,7 @@ export function buildPreviewDocument(files = {}, options = {}) {
       || Object.keys(files.files).some(path=>path.endsWith('.jsx'));
     const runtime=needsReact ? Object.values(getReactRuntimeScripts()) : [];
     const gameRuntime = files.runtime?.kind === 'game-js' ? [getGameRuntimeScript()] : [];
-    const scripts=[bridge,...runtime,...gameRuntime,...(options.runtimeScripts ?? [])].map(code=>`<script data-runtime="true">${escapeInlineScript(code)}</script>`).join('');
+    const scripts=[bridge,...orbit,...runtime,...gameRuntime,...(options.runtimeScripts ?? [])].map(code=>`<script data-runtime="true">${escapeInlineScript(code)}</script>`).join('');
     const errorScript=document.errors.length ? `<script>throw new Error(${JSON.stringify(document.errors.join('\n')).replace(/</g,'\\u003c')});</script>` : '';
     return `${document.doctype}<html ${document.htmlAttributes}><head>${scripts}${inlineGameUiFonts(document.headMarkup)}</head><body ${document.bodyAttributes || ''}>${document.bodyMarkup}${errorScript}</body></html>`;
   }
@@ -538,7 +541,7 @@ export function buildPreviewDocument(files = {}, options = {}) {
   const reactRuntime = isReactTrack ? getReactRuntimeScripts() : null;
   const localRuntimeScripts = reactRuntime ? [reactRuntime.react, reactRuntime.reactDom] : [];
   const runtimeScripts = localRuntimeScripts
-    .concat(options.runtimeScripts ?? [])
+    .concat(orbit, options.runtimeScripts ?? [])
     .map((script) => `<script data-runtime="true">${escapeInlineScript(script)}</script>`)
     .join('');
   const bridgeScript = `<script data-runtime="bridge">${escapeInlineScript(bridge)}</script>`;

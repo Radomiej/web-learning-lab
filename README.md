@@ -102,3 +102,7 @@ Szczegółowy wykaz i ograniczenia: [docs/course-teaching-update.md](docs/course
 
 ## Kolejka oddań i limit quizów
 Oddania trafiają do osobnej trwałej kolejki lab.submissions.v1 (365 dni, 500 MiB, reject-publish). Archiwum quizów lab-admin ma osobny limit 500 MiB; pełny magazyn nie usuwa starych prac. Szczegóły, test rzeczywistej wysyłki i pokrycie wszystkich 77 lekcji: [raport](docs/submissions-and-course-coverage.md). Testy silnika oddań: npm run test:assignments.
+
+### Podgląd ORBIT
+
+Lokalnie uruchom serwer z `Radomiej/nekko-launcher` przez `npm run rooms:preview`, a Web Lab przez `VITE_ORBIT_PREVIEW=1 npx vite --host 127.0.0.1 --port 5173 --strictPort`. W ramce ćwiczenia wywołaj `Orbit.play({mode:'school',maxPlayers:4})`. Przykłady komunikacji z Java Lab i konsolą zawiera `docs/one-platform.md` w repozytorium launchera. Podgląd nie korzysta z kont produkcyjnych.
