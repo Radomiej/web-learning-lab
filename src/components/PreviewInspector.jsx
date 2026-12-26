@@ -1,7 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import {attachOrbit} from '../services/orbitPreview.js';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 export default function PreviewInspector({ previewDocument, previewKey, onMessage, onFrameReady, runtimeState = {}, htmlFiles = [], previewFiles = htmlFiles, previewPath, onPreviewPathChange, autoPreview = false, onAutoPreviewChange, gameMode = false }) {
   const frameRef = useRef(null);
+  useLayoutEffect(() => {
+    if (import.meta.env.DEV && import.meta.env.VITE_ORBIT_PREVIEW === "1") return attachOrbit(frameRef.current);
+  }, [previewKey,previewDocument]);
   const panelRef = useRef(null);
   const fullscreenButton = useRef(null);
   const [fullscreen, setFullscreen] = useState(false);

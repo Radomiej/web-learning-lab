@@ -269,3 +269,12 @@ test('adds local React, ReactDOM, and compiled JSX only for the React track', ()
   expect(document.indexOf('React.createElement')).toBeGreaterThan(document.indexOf('data-runtime="true"'));
   expect(document).not.toMatch(/<script[^>]+src=/i);
 });
+
+it('keeps ORBIT opt-in and does not inject a launcher token into student documents', async () => {
+  const {orbitPreviewScripts} = await import('./orbitPreview.js');
+  expect(orbitPreviewScripts(false)).toEqual([]);
+  const [script] = orbitPreviewScripts(true);
+  expect(script).toContain('MessageChannel');
+  expect(script).not.toContain('fetch(');
+  expect(buildPreviewDocument({html:'',js:''})).not.toContain('orbit:preview');
+});
